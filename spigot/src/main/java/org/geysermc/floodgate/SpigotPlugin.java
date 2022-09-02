@@ -25,56 +25,25 @@
 
 package org.geysermc.floodgate;
 
-import com.google.inject.Guice;
-import com.google.inject.Injector;
+import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.geysermc.floodgate.api.handshake.HandshakeHandlers;
-import org.geysermc.floodgate.api.logger.FloodgateLogger;
-import org.geysermc.floodgate.module.PluginMessageModule;
-import org.geysermc.floodgate.module.ServerCommonModule;
-import org.geysermc.floodgate.module.SpigotAddonModule;
-import org.geysermc.floodgate.module.SpigotCommandModule;
-import org.geysermc.floodgate.module.SpigotListenerModule;
-import org.geysermc.floodgate.module.SpigotPlatformModule;
-import org.geysermc.floodgate.util.SpigotHandshakeHandler;
-import org.geysermc.floodgate.util.SpigotProtocolSupportHandler;
-import org.geysermc.floodgate.util.SpigotProtocolSupportListener;
 
 public final class SpigotPlugin extends JavaPlugin {
     private FloodgatePlatform platform;
-    private Injector injector;
 
     @Override
     public void onLoad() {
-        long ctm = System.currentTimeMillis();
-        injector = Guice.createInjector(
-                new ServerCommonModule(getDataFolder().toPath()),
-                new SpigotPlatformModule(this)
-        );
-
-        platform = injector.getInstance(FloodgatePlatform.class);
-
-        long endCtm = System.currentTimeMillis();
-        injector.getInstance(FloodgateLogger.class)
-                .translatedInfo("floodgate.core.finish", endCtm - ctm);
+        platform = new SpigotPlatform(this);
+        platform.load();
     }
 
     @Override
     public void onEnable() {
-        platform.enable(
-                new SpigotCommandModule(this),
-                new SpigotAddonModule(),
-                new PluginMessageModule(),
-                new SpigotListenerModule()
-        );
-
-        injector.getInstance(HandshakeHandlers.class)
-                .addHandshakeHandler(injector.getInstance(SpigotHandshakeHandler.class));
-
-        // add ProtocolSupport support (hack)
-        if (getServer().getPluginManager().getPlugin("ProtocolSupport") != null) {
-            injector.getInstance(SpigotProtocolSupportHandler.class);
-            SpigotProtocolSupportListener.registerHack(this);
+        try {
+            platform.enable();
+        } catch (Exception exception) {
+            Bukkit.getPluginManager().disablePlugin(this);
+            throw exception;
         }
     }
 

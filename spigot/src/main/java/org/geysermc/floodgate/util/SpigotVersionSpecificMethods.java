@@ -38,9 +38,7 @@ import java.util.concurrent.TimeUnit;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
-import org.geysermc.floodgate.SpigotPlugin;
-import org.geysermc.floodgate.api.event.skin.SkinApplyEvent;
-import org.geysermc.floodgate.skin.SkinDataImpl;
+import org.bukkit.plugin.java.JavaPlugin;
 
 public final class SpigotVersionSpecificMethods {
     private static final Method GET_SPIGOT;
@@ -81,9 +79,9 @@ public final class SpigotVersionSpecificMethods {
         MULTIMAP_FROM_MAP = ReflectionUtils.getMethod(multimaps, "forMap", Map.class);
     }
 
-    private final SpigotPlugin plugin;
+    private final JavaPlugin plugin;
 
-    public SpigotVersionSpecificMethods(SpigotPlugin plugin) {
+    public SpigotVersionSpecificMethods(JavaPlugin plugin) {
         this.plugin = plugin;
     }
 

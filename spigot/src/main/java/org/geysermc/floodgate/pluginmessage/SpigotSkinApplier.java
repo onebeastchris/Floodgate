@@ -32,9 +32,7 @@ import com.mojang.authlib.properties.Property;
 import com.mojang.authlib.properties.PropertyMap;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
-import org.checkerframework.checker.nullness.qual.NonNull;
-import org.geysermc.floodgate.api.event.skin.SkinApplyEvent;
-import org.geysermc.floodgate.api.event.skin.SkinApplyEvent.SkinData;
+import org.bukkit.plugin.java.JavaPlugin;
 import org.geysermc.floodgate.api.player.FloodgatePlayer;
 import org.geysermc.floodgate.event.EventBus;
 import org.geysermc.floodgate.event.skin.SkinApplyEventImpl;
@@ -45,8 +43,15 @@ import org.geysermc.floodgate.util.SpigotVersionSpecificMethods;
 
 @Singleton
 public final class SpigotSkinApplier implements SkinApplier {
-    @Inject private SpigotVersionSpecificMethods versionSpecificMethods;
-    @Inject private EventBus eventBus;
+    private final SpigotVersionSpecificMethods versionSpecificMethods;
+    private final JavaPlugin plugin;
+
+    public SpigotSkinApplier(
+            SpigotVersionSpecificMethods versionSpecificMethods,
+            JavaPlugin plugin) {
+        this.versionSpecificMethods = versionSpecificMethods;
+        this.plugin = plugin;
+    }
 
     @Override
     public void applySkin(@NonNull FloodgatePlayer floodgatePlayer, @NonNull SkinData skinData, boolean internal) {

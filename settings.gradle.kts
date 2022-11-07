@@ -57,7 +57,8 @@ pluginManagement {
 
 rootProject.name = "floodgate-parent"
 
-include(":api")
+include(":legacy-api")
+include(":ap")
 include(":core")
 include(":universal")
 include(":database")

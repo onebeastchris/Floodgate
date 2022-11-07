@@ -35,13 +35,12 @@ import io.netty.util.AttributeKey;
 import java.lang.reflect.InvocationTargetException;
 import java.net.InetSocketAddress;
 import org.geysermc.floodgate.api.player.FloodgatePlayer;
-import org.geysermc.floodgate.core.addon.data.CommonDataHandler;
-import org.geysermc.floodgate.core.addon.data.PacketBlocker;
-import org.geysermc.floodgate.core.config.FloodgateConfig;
-import org.geysermc.floodgate.core.player.FloodgateHandshakeHandler;
-import org.geysermc.floodgate.core.player.FloodgateHandshakeHandler.HandshakeResult;
-import org.geysermc.floodgate.spigot.util.ClassNames;
-import org.geysermc.floodgate.spigot.util.ProxyUtils;
+import org.geysermc.floodgate.config.FloodgateConfig;
+import org.geysermc.floodgate.player.Connection;
+import org.geysermc.floodgate.player.FloodgateHandshakeHandler;
+import org.geysermc.floodgate.player.FloodgateHandshakeHandler.HandshakeResult;
+import org.geysermc.floodgate.util.ClassNames;
+import org.geysermc.floodgate.util.ProxyUtils;
 
 public final class SpigotDataHandler extends CommonDataHandler {
     private static final Property DEFAULT_TEXTURE_PROPERTY = new Property(
@@ -52,7 +51,7 @@ public final class SpigotDataHandler extends CommonDataHandler {
 
     private final SpigotVersionSpecificMethods versionSpecificMethods;
     private Object networkManager;
-    private FloodgatePlayer player;
+    private Connection player;
     private boolean proxyData;
 
     public SpigotDataHandler(
@@ -112,7 +111,7 @@ public final class SpigotDataHandler extends CommonDataHandler {
 
         if (!proxyData) {
             // Use a spoofedUUID for initUUID (just like Bungeecord)
-            setValue(networkManager, "spoofedUUID", player.getCorrectUniqueId());
+            setValue(networkManager, "spoofedUUID", player.javaUuid());
         }
 
         // we can only remove the handler if the data is proxy data and username validation doesn't
@@ -180,12 +179,9 @@ public final class SpigotDataHandler extends CommonDataHandler {
                 }
             }
 
-            // Apply a default texture even for linked players (where we'd have to look up the skin ourselves)
-            // because it's a blocking operation. We'll just override the skin later
-            GameProfile gameProfile = versionSpecificMethods.createGameProfile(
-                    player.getCorrectUniqueId(),
-                    player.getCorrectUsername(),
-                    DEFAULT_TEXTURE_PROPERTY
+            // set the player his GameProfile, we can't change the username without this
+            GameProfile gameProfile = new GameProfile(
+                    player.javaUuid(), player.javaUsername()
             );
 
             // we have to fake the offline player (login) cycle

@@ -32,19 +32,22 @@ import cloud.commandframework.context.CommandContext;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.Getter;
-import org.geysermc.floodgate.core.command.util.Permission;
-import org.geysermc.floodgate.core.config.FloodgateConfig;
-import org.geysermc.floodgate.core.link.CommonPlayerLink;
-import org.geysermc.floodgate.core.link.GlobalPlayerLinking;
-import org.geysermc.floodgate.core.platform.command.FloodgateCommand;
-import org.geysermc.floodgate.core.platform.command.TranslatableMessage;
-import org.geysermc.floodgate.core.player.UserAudience;
-import org.geysermc.floodgate.core.player.UserAudience.PlayerAudience;
-import org.geysermc.floodgate.core.util.Constants;
+import lombok.NoArgsConstructor;
+import org.geysermc.floodgate.api.FloodgateApi;
+import org.geysermc.floodgate.api.SimpleFloodgateApi;
+import org.geysermc.floodgate.api.link.PlayerLink;
+import org.geysermc.floodgate.config.FloodgateConfig;
+import org.geysermc.floodgate.link.GlobalPlayerLinking;
+import org.geysermc.floodgate.platform.command.FloodgateCommand;
+import org.geysermc.floodgate.platform.command.TranslatableMessage;
+import org.geysermc.floodgate.player.UserAudience;
+import org.geysermc.floodgate.player.UserAudience.PlayerAudience;
+import org.geysermc.floodgate.util.Constants;
+import org.geysermc.floodgate.command.util.Permission;
 
 @Singleton
 public final class UnlinkAccountCommand implements FloodgateCommand {
-    @Inject CommonPlayerLink link;
+    @Inject private SimpleFloodgateApi api;
 
     @Override
     public Command<PlayerAudience> buildCommand(CommandManager<UserAudience> commandManager) {

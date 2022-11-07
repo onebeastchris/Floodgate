@@ -28,10 +28,15 @@ package org.geysermc.floodgate.core;
 import io.micronaut.context.ApplicationContext;
 import java.util.Map;
 import java.util.UUID;
+import lombok.AccessLevel;
+import lombok.Getter;
+import org.geysermc.api.Geyser;
+import org.geysermc.api.GeyserApiBase;
 import org.geysermc.floodgate.api.FloodgateApi;
 import org.geysermc.floodgate.api.InstanceHolder;
 import org.geysermc.floodgate.api.event.FloodgateEventBus;
 import org.geysermc.floodgate.api.handshake.HandshakeHandlers;
+import org.geysermc.floodgate.api.impl.FloodgateApiWrapper;
 import org.geysermc.floodgate.api.inject.PlatformInjector;
 import org.geysermc.floodgate.api.logger.FloodgateLogger;
 import org.geysermc.floodgate.api.packet.PacketHandlers;
@@ -77,15 +82,15 @@ public abstract class FloodgatePlatform {
 
         injector = context.getBean(PlatformInjector.class);
 
+        GeyserApiBase api = guice.getInstance(GeyserApiBase.class);
         InstanceHolder.set(
-                context.getBean(FloodgateApi.class),
-                null, // todo context.getBean(PlayerLink.class),
-                context.getBean(FloodgateEventBus.class),
+                new FloodgateApiWrapper(api),
+                guice.getInstance(PlayerLink.class),
                 injector,
-                context.getBean(PacketHandlers.class),
-                context.getBean(HandshakeHandlers.class),
+                guice.getInstance(PacketHandlers.class),
                 KEY
         );
+        Geyser.set(api);
 
         long endTime = System.currentTimeMillis();
         context.getBean(FloodgateLogger.class)

@@ -27,19 +27,19 @@ package org.geysermc.floodgate.core.pluginmessage.channel;
 
 import jakarta.inject.Inject;
 import java.nio.charset.StandardCharsets;
-import org.geysermc.floodgate.api.FloodgateApi;
-import org.geysermc.floodgate.api.player.FloodgatePlayer;
-import org.geysermc.floodgate.api.player.PropertyKey;
-import org.geysermc.floodgate.core.config.FloodgateConfig;
-import org.geysermc.floodgate.core.config.ProxyFloodgateConfig;
-import org.geysermc.floodgate.core.pluginmessage.PluginMessageChannel;
-import org.geysermc.floodgate.core.skin.SkinApplier;
-import org.geysermc.floodgate.core.skin.SkinDataImpl;
+import java.util.UUID;
+import org.geysermc.api.GeyserApiBase;
+import org.geysermc.api.connection.Connection;
+import org.geysermc.floodgate.config.FloodgateConfig;
+import org.geysermc.floodgate.config.ProxyFloodgateConfig;
+import org.geysermc.floodgate.pluginmessage.PluginMessageChannel;
+import org.geysermc.floodgate.skin.SkinApplier;
+import org.geysermc.floodgate.skin.SkinData;
 
 public class SkinChannel implements PluginMessageChannel {
-    @Inject FloodgateApi api;
-    @Inject FloodgateConfig config;
-    @Inject SkinApplier skinApplier;
+    @Inject private GeyserApiBase api;
+    @Inject private FloodgateConfig config;
+    @Inject private SkinApplier skinApplier;
 
     @Override
     public String getIdentifier() {
@@ -72,7 +72,12 @@ public class SkinChannel implements PluginMessageChannel {
     }
 
     @Override
-    public Result handleServerCall(byte[] data, FloodgatePlayer floodgatePlayer) {
+    public Result handleServerCall(byte[] data, UUID playerUuid, String playerUsername) {
+        Connection connection = api.connectionByUuid(playerUuid);
+        if (connection == null) {
+            return Result.kick("Player sent skins data for a non-Floodgate player");
+        }
+
         String message = new String(data, StandardCharsets.UTF_8);
 
         String[] split = message.split("\0");
@@ -81,13 +86,16 @@ public class SkinChannel implements PluginMessageChannel {
             return Result.kick("Got invalid skin data");
         }
 
+        if (connection.isLinked() || skinApplier.hasSkin(connection)) {
+            return Result.handled();
+        }
+
         String value = split[0];
         String signature = split[1];
 
         SkinDataImpl skinData = new SkinDataImpl(value, signature);
 
-        floodgatePlayer.addProperty(PropertyKey.SKIN_UPLOADED, skinData);
-        skinApplier.applySkin(floodgatePlayer, skinData, false);
+        skinApplier.applySkin(connection, skinData);
 
         return Result.handled();
     }

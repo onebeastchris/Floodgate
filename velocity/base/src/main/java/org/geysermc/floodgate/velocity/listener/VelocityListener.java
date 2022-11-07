@@ -53,12 +53,11 @@ import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 import net.kyori.adventure.text.Component;
+import org.geysermc.api.connection.Connection;
+import org.geysermc.floodgate.api.ProxyFloodgateApi;
 import org.geysermc.floodgate.api.logger.FloodgateLogger;
-import org.geysermc.floodgate.api.player.FloodgatePlayer;
-import org.geysermc.floodgate.core.api.ProxyFloodgateApi;
-import org.geysermc.floodgate.core.config.ProxyFloodgateConfig;
-import org.geysermc.floodgate.core.listener.McListener;
-import org.geysermc.floodgate.core.util.LanguageManager;
+import org.geysermc.floodgate.config.ProxyFloodgateConfig;
+import org.geysermc.floodgate.util.LanguageManager;
 
 @Singleton
 public final class VelocityListener implements McListener {
@@ -94,7 +93,7 @@ public final class VelocityListener implements McListener {
         );
     }
 
-    private final Cache<InboundConnection, FloodgatePlayer> playerCache =
+    private final Cache<InboundConnection, Connection> playerCache =
             CacheBuilder.newBuilder()
                     .maximumSize(500)
                     .expireAfterAccess(20, TimeUnit.SECONDS)
@@ -107,7 +106,7 @@ public final class VelocityListener implements McListener {
 
     @Inject
     @Named("playerAttribute")
-    AttributeKey<FloodgatePlayer> playerAttribute;
+    private AttributeKey<Connection> playerAttribute;
 
     @Inject
     @Named("kickMessageAttribute")
@@ -119,7 +118,7 @@ public final class VelocityListener implements McListener {
 
     @Subscribe(order = PostOrder.EARLY)
     public void onPreLogin(PreLoginEvent event) {
-        FloodgatePlayer player = null;
+        Connection player = null;
         String kickMessage;
         try {
             InboundConnection connection = event.getConnection();
@@ -153,19 +152,14 @@ public final class VelocityListener implements McListener {
     }
 
     @Subscribe(order = PostOrder.EARLY)
-    public void onGameProfileRequest(GameProfileRequestEvent event, Continuation continuation) {
-        FloodgatePlayer player = playerCache.getIfPresent(event.getConnection());
-        if (player == null) {
-            continuation.resume();
-            return;
-        }
-        playerCache.invalidate(event.getConnection());
+    public void onGameProfileRequest(GameProfileRequestEvent event) {
+        Connection player = playerCache.getIfPresent(event.getConnection());
+        if (player != null) {
+            playerCache.invalidate(event.getConnection());
 
-        // Skin look up (on Spigot and friends) would result in it failing, so apply a default skin
-        if (!player.isLinked()) {
-            event.setGameProfile(new GameProfile(
-                    player.getCorrectUniqueId(),
-                    player.getCorrectUsername(),
+            GameProfile profile = new GameProfile(
+                    player.javaUuid(),
+                    player.javaUsername(),
                     Collections.emptyList()
             );
             // The texture properties addition is to fix the February 2 2022 Mojang authentication changes
@@ -195,9 +189,9 @@ public final class VelocityListener implements McListener {
     @Subscribe(order = PostOrder.LAST)
     public void onLogin(LoginEvent event) {
         if (event.getResult().isAllowed()) {
-            FloodgatePlayer player = api.getPlayer(event.getPlayer().getUniqueId());
+            Connection player = api.connectionByUuid(event.getPlayer().getUniqueId());
             if (player != null) {
-                languageManager.loadLocale(player.getLanguageCode());
+                languageManager.loadLocale(player.languageCode());
             }
         }
     }

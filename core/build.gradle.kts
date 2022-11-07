@@ -7,10 +7,9 @@ plugins {
 }
 
 dependencies {
-    api(projects.api)
-    compileOnlyApi(projects.isolation)
-    api(libs.config.utils)
-    annotationProcessor(libs.config.utils.ap)
+    api("org.geysermc", "api", "3.0.0-SNAPSHOT")
+    api("org.geysermc", "floodgate-legacy-api", "3.0.0-SNAPSHOT")
+    api("org.geysermc.configutils", "configutils", Versions.configUtilsVersion)
 
     api(libs.bundles.fastutil)
     api(libs.java.websocket)

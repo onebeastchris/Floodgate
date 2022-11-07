@@ -36,7 +36,7 @@ import org.geysermc.floodgate.util.BedrockData;
 import org.geysermc.floodgate.util.LinkedPlayer;
 
 @Getter
-public class HandshakeDataImpl implements HandshakeData {
+public class HandshakeDataImpl {
     private final Channel channel;
     private final boolean floodgatePlayer;
     private final BedrockData bedrockData;

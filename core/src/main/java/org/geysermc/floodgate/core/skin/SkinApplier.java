@@ -25,17 +25,24 @@
 
 package org.geysermc.floodgate.core.skin;
 
-import org.checkerframework.checker.nullness.qual.NonNull;
-import org.geysermc.floodgate.api.event.skin.SkinApplyEvent.SkinData;
+import org.geysermc.api.connection.Connection;
 import org.geysermc.floodgate.api.player.FloodgatePlayer;
 
 public interface SkinApplier {
     /**
      * Apply a skin to a {@link FloodgatePlayer player}
-     *
-     * @param floodgatePlayer player to apply skin to
+     *  @param connection player to apply skin to
      * @param skinData data for skin to apply to player
      * @param internal whether the request for applying a skin came from an internal or an external source
      */
-    void applySkin(@NonNull FloodgatePlayer floodgatePlayer, @NonNull SkinData skinData, boolean internal);
+    void applySkin(Connection connection, SkinData skinData);
+
+    /**
+     * Check if a {@link FloodgatePlayer player} currently
+     * has a skin applied.
+     *
+     * @param connection player to check skin of
+     * @return if player has a skin
+     */
+    boolean hasSkin(Connection connection);
 }

@@ -1,4 +1,6 @@
-import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
+dependencies {
+    api("org.geysermc.cumulus", "cumulus", Versions.cumulusVersion)
+    api("org.geysermc.event", "events", Versions.eventsVersion)
 
 dependencies {
     api(libs.geyser.common)

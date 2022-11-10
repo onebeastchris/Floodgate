@@ -26,15 +26,13 @@
 package org.geysermc.floodgate.velocity.listener;
 
 import com.velocitypowered.api.event.EventManager;
-import com.velocitypowered.api.plugin.PluginContainer;
-import jakarta.inject.Inject;
-import jakarta.inject.Singleton;
-import org.geysermc.floodgate.core.platform.listener.ListenerRegistration;
+import lombok.RequiredArgsConstructor;
+import org.geysermc.floodgate.platform.listener.ListenerRegistration;
 
 @Singleton
 public final class VelocityListenerRegistration implements ListenerRegistration<Object> {
-    @Inject EventManager eventManager;
-    @Inject PluginContainer pluginContainer;
+    private final EventManager eventManager;
+    private final Object plugin;
 
     @Override
     public void register(Object listener) {

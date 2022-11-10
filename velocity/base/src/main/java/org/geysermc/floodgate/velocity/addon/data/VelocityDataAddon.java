@@ -25,26 +25,23 @@
 
 package org.geysermc.floodgate.velocity.addon.data;
 
-import com.velocitypowered.api.proxy.ProxyServer;
+import com.google.inject.Inject;
+import com.google.inject.name.Named;
 import io.netty.channel.Channel;
 import io.netty.util.AttributeKey;
-import jakarta.inject.Inject;
-import jakarta.inject.Named;
-import jakarta.inject.Singleton;
+import org.geysermc.api.connection.Connection;
+import org.geysermc.floodgate.api.ProxyFloodgateApi;
 import org.geysermc.floodgate.api.inject.InjectorAddon;
 import org.geysermc.floodgate.api.logger.FloodgateLogger;
-import org.geysermc.floodgate.api.player.FloodgatePlayer;
 import org.geysermc.floodgate.config.ProxyFloodgateConfig;
-import org.geysermc.floodgate.player.Connection;
 import org.geysermc.floodgate.player.FloodgateHandshakeHandler;
 
 @Singleton
 public final class VelocityDataAddon implements InjectorAddon {
-    @Inject FloodgateHandshakeHandler handshakeHandler;
-    @Inject ProxyFloodgateConfig config;
-    @Inject ProxyFloodgateApi api;
-    @Inject ProxyServer proxy;
-    @Inject FloodgateLogger logger;
+    @Inject private FloodgateHandshakeHandler handshakeHandler;
+    @Inject private ProxyFloodgateConfig config;
+    @Inject private ProxyFloodgateApi api;
+    @Inject private FloodgateLogger logger;
 
     @Inject
     @Named("packetHandler")
@@ -72,7 +69,7 @@ public final class VelocityDataAddon implements InjectorAddon {
             if (config.sendFloodgateData()) {
                 channel.pipeline().addAfter(
                         packetEncoder, "floodgate_data_handler",
-                        new VelocityServerDataHandler(api, proxy)
+                        new VelocityServerDataHandler(api)
                 );
             }
             return;

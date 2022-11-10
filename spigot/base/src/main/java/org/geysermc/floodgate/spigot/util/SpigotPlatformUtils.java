@@ -25,9 +25,11 @@
 
 package org.geysermc.floodgate.spigot.util;
 
-import jakarta.inject.Singleton;
-import org.bukkit.Bukkit;
-import org.geysermc.floodgate.core.platform.util.PlatformUtils;
+import com.google.inject.Provides;
+import com.google.inject.Singleton;
+import com.google.inject.name.Named;
+import java.nio.file.Path;
+import org.geysermc.floodgate.config.FloodgateConfig;
 
 @Singleton
 public class SpigotPlatformUtils extends PlatformUtils {
@@ -39,13 +41,10 @@ public class SpigotPlatformUtils extends PlatformUtils {
         return ProxyUtils.isProxyData() ? AuthType.PROXIED : AuthType.OFFLINE;
     }
 
-    @Override
-    public String minecraftVersion() {
-        return Bukkit.getServer().getVersion().split("\\(MC: ")[1].split("\\)")[0];
-    }
-
-    @Override
-    public String serverImplementationName() {
-        return Bukkit.getServer().getName();
+    @Provides
+    @Singleton
+    @Named("configClass")
+    public Class<? extends FloodgateConfig> floodgateConfigClass() {
+        return FloodgateConfig.class;
     }
 }

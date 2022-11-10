@@ -33,19 +33,19 @@ import com.velocitypowered.api.proxy.ProxyServer;
 import io.micronaut.context.ApplicationContext;
 import io.micronaut.inject.qualifiers.Qualifiers;
 import java.nio.file.Path;
-import org.geysermc.floodgate.core.FloodgatePlatform;
-import org.geysermc.floodgate.core.util.ReflectionUtils;
-import org.geysermc.floodgate.isolation.library.LibraryManager;
-import org.slf4j.Logger;
+import java.util.List;
+import org.geysermc.floodgate.module.CommandModule;
+import org.geysermc.floodgate.module.PluginMessageModule;
+import org.geysermc.floodgate.module.ProxyCommonModule;
+import org.geysermc.floodgate.module.VelocityAddonModule;
+import org.geysermc.floodgate.module.VelocityListenerModule;
+import org.geysermc.floodgate.module.VelocityPlatformModule;
+import org.geysermc.floodgate.util.ReflectionUtils;
+import org.geysermc.floodgate.util.Utils;
 
 public class VelocityPlatform extends FloodgatePlatform {
     @Inject
-    @DataDirectory
-    Path dataDirectory;
-    @Inject ProxyServer proxyServer;
-    @Inject EventManager eventManager;
-    @Inject PluginContainer container;
-    @Inject Logger logger;
+    protected @DataDirectory Path dataDirectory;
 
     @Inject
     public VelocityPlatform(LibraryManager manager) {
@@ -54,16 +54,20 @@ public class VelocityPlatform extends FloodgatePlatform {
     }
 
     @Override
-    protected void onContextCreated(ApplicationContext context) {
-        context.registerSingleton(proxyServer)
-                .registerSingleton(container)
-                .registerSingleton(eventManager)
-                .registerSingleton(Path.class, dataDirectory, Qualifiers.byName("dataDirectory"))
-                .registerSingleton(logger);
+    protected List<Module> loadStageModules() {
+        return Utils.asList(
+                new ProxyCommonModule(dataDirectory),
+                new VelocityPlatformModule(getGuice())
+        );
     }
 
     @Override
-    protected boolean isProxy() {
-        return true;
+    protected List<Module> postEnableStageModules() {
+        return Utils.asList(
+                new CommandModule(),
+                new VelocityListenerModule(),
+                new VelocityAddonModule(),
+                new PluginMessageModule()
+        );
     }
 }

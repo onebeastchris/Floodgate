@@ -23,7 +23,17 @@
  * @link https://github.com/GeyserMC/Floodgate
  */
 
-package org.geysermc.floodgate.core.config;
+object Versions {
+    const val cumulusVersion = "1.1"
+    const val eventsVersion = "1.0-SNAPSHOT"
+    const val configUtilsVersion = "1.0-SNAPSHOT"
+    const val gsonVersion = "2.3.1"
+    const val fastutilVersion = "8.5.3"
+    const val guiceVersion = "5.1.0"
+    const val nettyVersion = "4.1.49.Final"
+    const val snakeyamlVersion = "1.28"
+    const val cloudVersion = "1.5.0"
+    const val bstatsVersion = "3.0.0"
 
 import io.micronaut.context.env.PropertySource;
 

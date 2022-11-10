@@ -25,12 +25,9 @@
 
 package org.geysermc.floodgate.core.config;
 
-import io.micronaut.context.annotation.Bean;
-import io.micronaut.context.annotation.BootstrapContextCompatible;
-import io.micronaut.context.annotation.Factory;
-import jakarta.inject.Inject;
-import jakarta.inject.Named;
-import jakarta.inject.Singleton;
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
+import com.google.inject.name.Named;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.Key;
@@ -47,11 +44,26 @@ import org.geysermc.floodgate.crypto.KeyProducer;
 
 @Factory
 @Getter
-@BootstrapContextCompatible
+@Singleton
 public final class ConfigLoader {
-    private final Path dataDirectory;
-    private final KeyProducer keyProducer;
-    private final FloodgateCipher cipher;
+    @Inject
+    @Named("dataDirectory")
+    private Path dataDirectory;
+
+    @Inject
+    @Named("configClass")
+    private Class<? extends FloodgateConfig> configClass;
+
+    @Inject
+
+    private KeyProducer keyProducer;
+
+    @Inject
+    private FloodgateCipher cipher;
+
+    @Inject(optional = true)
+    @Named("configFile")
+    private String configFile = "config.yml";
 
     @Inject
     ConfigLoader(
@@ -79,14 +91,25 @@ public final class ConfigLoader {
     }
 
     @SuppressWarnings("unchecked")
-    private <T extends FloodgateConfig> T load(Class<? extends FloodgateConfig> configClass) {
+    public <T extends FloodgateConfig> T load() {
+        String templateFile = "config.yml";
+        if (ProxyFloodgateConfig.class.isAssignableFrom(configClass)) {
+            templateFile = "proxy-" + templateFile;
+        }
+        templateFile = "floodgate-" + templateFile;
+
+        //todo old Floodgate logged a message when version = 0 and it generated a new key.
+        // Might be nice to allow you to run a function for a specific version.
+
         // it would also be nice to have sections in versionBuilder so that you don't have to
         // provide the path all the time
 
         ConfigUtilities utilities =
                 ConfigUtilities.builder()
                         .fileCodec(PathFileCodec.of(dataDirectory))
-                        .configFile("config.yml")
+                        .configFile(configFile)
+                        .templateReader(ResourceTemplateReader.of(getClass()))
+                        .template(templateFile)
                         .changes(Changes.builder()
                                 .version(1, Changes.versionBuilder()
                                         .keyRenamed("playerLink.enable", "playerLink.enabled")

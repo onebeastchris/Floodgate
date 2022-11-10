@@ -25,10 +25,14 @@
 
 package org.geysermc.floodgate.core.addon.debug;
 
-public enum State {
-    HANDSHAKE, STATUS, LOGIN, PLAY;
+import com.google.inject.AbstractModule;
+import com.google.inject.Module;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
 
-    private static final State[] VALUES = values();
+@RequiredArgsConstructor
+public final class PostEnableModules extends AbstractModule {
+    private final List<Module> postInitializeModules;
 
     public static State getById(int id) {
         return id < VALUES.length ? VALUES[id] : null;

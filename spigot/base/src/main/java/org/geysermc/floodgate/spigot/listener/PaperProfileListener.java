@@ -37,9 +37,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.geysermc.api.connection.Connection;
 import org.geysermc.floodgate.api.SimpleFloodgateApi;
-import org.geysermc.floodgate.api.player.FloodgatePlayer;
-import org.geysermc.floodgate.core.api.SimpleFloodgateApi;
-import org.geysermc.floodgate.core.listener.McListener;
 
 @Requires(classes = PreFillProfileEvent.class)
 @Singleton

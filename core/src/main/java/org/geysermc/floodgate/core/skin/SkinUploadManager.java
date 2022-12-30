@@ -39,9 +39,9 @@ public final class SkinUploadManager {
     private final Int2ObjectMap<SkinUploadSocket> connections =
             Int2ObjectMaps.synchronize(new Int2ObjectOpenHashMap<>());
 
-    private final GeyserApiBase api;
-    private final SkinApplier applier;
-    private final FloodgateLogger logger;
+    @Inject private GeyserApiBase api;
+    @Inject private SkinApplier applier;
+    @Inject private FloodgateLogger logger;
 
     public void addConnectionIfNeeded(int id, String verifyCode) {
         // Don't attempt to connect if it's been disabled

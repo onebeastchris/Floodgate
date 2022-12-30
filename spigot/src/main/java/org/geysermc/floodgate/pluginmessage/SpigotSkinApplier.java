@@ -32,6 +32,7 @@ import com.mojang.authlib.properties.PropertyMap;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.checkerframework.checker.nullness.qual.NonNull;
 import org.geysermc.api.connection.Connection;
 import org.geysermc.floodgate.api.player.FloodgatePlayer;
 import org.geysermc.floodgate.skin.SkinApplier;
@@ -41,52 +42,26 @@ import org.geysermc.floodgate.util.ReflectionUtils;
 import org.geysermc.floodgate.util.SpigotVersionSpecificMethods;
 
 public final class SpigotSkinApplier implements SkinApplier {
-    private final SpigotVersionSpecificMethods versionSpecificMethods;
-    private final JavaPlugin plugin;
-
-    public SpigotSkinApplier(
-            SpigotVersionSpecificMethods versionSpecificMethods,
-            JavaPlugin plugin) {
-        this.versionSpecificMethods = versionSpecificMethods;
-        this.plugin = plugin;
-    }
+    @Inject private SpigotVersionSpecificMethods versionSpecificMethods;
+    @Inject private JavaPlugin plugin;
+    @Inject private EventBus eventBus;
 
     @Override
-    public void applySkin(Connection connection, SkinData skinData) {
+    public void applySkin(@NonNull Connection connection, @NonNull SkinData skinData) {
         applySkin0(connection, skinData, true);
     }
 
-    @Override
-    public boolean hasSkin(Connection connection) {
+    private void applySkin0(Connection connection, SkinData skinData, boolean firstTry) {
         Player player = Bukkit.getPlayer(connection.javaUuid());
-
-        if (player == null) {
-            return false;
-        }
-
-        for (ProfileProperty property : player.getPlayerProfile().getProperties()) {
-            if (property.getName().equals("textures")) {
-                if (!property.getValue().isEmpty()) {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
-    private void applySkin0(Connection floodgatePlayer, SkinData skinData, boolean firstTry) {
-        Player player = Bukkit.getPlayer(floodgatePlayer.javaUuid());
 
         // player is probably not logged in yet
         if (player == null) {
             if (firstTry) {
-                Bukkit.getScheduler().runTaskLater(plugin,
-                        () -> {
-                            if (hasSkin(floodgatePlayer)) {
-                                applySkin0(floodgatePlayer, skinData, false);
-                            }
-                        },
-                        10 * 20);
+                Bukkit.getScheduler().runTaskLater(
+                        plugin,
+                        () -> applySkin0(connection, skinData, false),
+                        10 * 20
+                );
             }
             return;
         }
@@ -99,9 +74,18 @@ public final class SpigotSkinApplier implements SkinApplier {
 
         PropertyMap properties = profile.getProperties();
 
-        properties.removeAll("textures");
-        Property property = new Property("textures", skinData.getValue(), skinData.getSignature());
-        properties.put("textures", property);
+        SkinData currentSkin = currentSkin(properties);
+
+        SkinApplyEvent event = new SkinApplyEventImpl(connection, currentSkin, skinData);
+        event.setCancelled(connection.isLinked());
+
+        eventBus.fire(event);
+
+        if (event.isCancelled()) {
+            return;
+        }
+
+        replaceSkin(properties, event.newSkin());
 
         // By running as a task, we don't run into async issues
         plugin.getServer().getScheduler().runTask(plugin, () -> {

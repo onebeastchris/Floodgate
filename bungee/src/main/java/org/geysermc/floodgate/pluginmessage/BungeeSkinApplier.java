@@ -80,8 +80,8 @@ public final class BungeeSkinApplier implements SkinApplier {
     private final FloodgateLogger logger;
 
     @Override
-    public void applySkin(Connection uuid, SkinData skinData) {
-        ProxiedPlayer player = ProxyServer.getInstance().getPlayer(uuid.javaUuid());
+    public void applySkin(@NonNull Connection connection, @NonNull SkinData skinData) {
+        ProxiedPlayer player = server.getPlayer(connection.javaUuid());
         if (player == null) {
             return;
         }
@@ -110,7 +110,16 @@ public final class BungeeSkinApplier implements SkinApplier {
         Object propertyArray = Array.newInstance(PROPERTY_CLASS, 1);
         Array.set(propertyArray, 0, property);
 
-        ReflectionUtils.invoke(loginResult, SET_PROPERTIES_METHOD, propertyArray);
+        SkinApplyEvent event = new SkinApplyEventImpl(connection, currentSkin, skinData);
+        event.setCancelled(connection.isLinked());
+
+        eventBus.fire(event);
+
+        if (event.isCancelled()) {
+            return;
+        }
+
+        loginResult.setProperties(replaceSkin(properties, event.newSkin()));
     }
 
     @Override

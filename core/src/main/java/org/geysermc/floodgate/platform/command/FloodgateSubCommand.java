@@ -30,6 +30,8 @@ import org.geysermc.floodgate.player.UserAudience;
 import org.incendo.cloud.context.CommandContext;
 
 public abstract class FloodgateSubCommand {
+    public abstract Class<?> parent();
+
     public abstract String name();
 
     public abstract String description();

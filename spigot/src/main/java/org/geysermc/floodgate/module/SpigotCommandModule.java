@@ -25,9 +25,12 @@
 
 package org.geysermc.floodgate.module;
 
-import com.google.inject.Provides;
-import com.google.inject.Singleton;
-import lombok.RequiredArgsConstructor;
+import cloud.commandframework.CommandManager;
+import cloud.commandframework.bukkit.BukkitCommandManager;
+import cloud.commandframework.execution.CommandExecutionCoordinator;
+import io.avaje.inject.Bean;
+import io.avaje.inject.Factory;
+import jakarta.inject.Inject;
 import lombok.SneakyThrows;
 import org.bukkit.Bukkit;
 import org.bukkit.permissions.PermissionDefault;
@@ -42,18 +45,11 @@ import org.incendo.cloud.CommandManager;
 import org.incendo.cloud.execution.ExecutionCoordinator;
 import org.incendo.cloud.paper.LegacyPaperCommandManager;
 
-@RequiredArgsConstructor
-public final class SpigotCommandModule extends CommandModule {
-    private final JavaPlugin plugin;
+@Factory
+public final class SpigotCommandModule {
+    @Inject JavaPlugin plugin;
 
-    @Override
-    protected void configure() {
-        super.configure();
-        registerPermissions();
-    }
-
-    @Provides
-    @Singleton
+    @Bean
     @SneakyThrows
     public CommandManager<UserAudience> commandManager(CommandUtil commandUtil) {
         CommandManager<UserAudience> commandManager = new LegacyPaperCommandManager<>(
@@ -65,7 +61,8 @@ public final class SpigotCommandModule extends CommandModule {
         return commandManager;
     }
 
-    private void registerPermissions() {
+    @Inject
+    void registerPermissions() {
         PluginManager manager = Bukkit.getPluginManager();
         for (Permission permission : Permission.values()) {
             if (manager.getPermission(permission.get()) != null) {

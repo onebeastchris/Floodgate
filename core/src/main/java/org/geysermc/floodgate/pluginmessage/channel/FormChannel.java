@@ -26,9 +26,10 @@
 package org.geysermc.floodgate.pluginmessage.channel;
 
 import com.google.common.base.Charsets;
-import com.google.inject.Inject;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import it.unimi.dsi.fastutil.shorts.Short2ObjectMap;
+import it.unimi.dsi.fastutil.shorts.Short2ObjectOpenHashMap;
+import jakarta.inject.Inject;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.geysermc.cumulus.form.Form;
 import org.geysermc.cumulus.form.impl.FormDefinition;
@@ -47,9 +48,9 @@ public class FormChannel implements PluginMessageChannel {
 
     private final FormDefinitions formDefinitions = FormDefinitions.instance();
 
-    @Inject private PluginMessageUtils pluginMessageUtils;
-    @Inject private FloodgateConfig config;
-    @Inject private FloodgateLogger logger;
+    @Inject PluginMessageUtils pluginMessageUtils;
+    @Inject FloodgateConfig config;
+    @Inject FloodgateLogger logger;
 
     @Override
     public String getIdentifier() {

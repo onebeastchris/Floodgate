@@ -28,9 +28,15 @@ package org.geysermc.floodgate.command;
 import static org.geysermc.floodgate.command.CommonCommandMessage.CHECK_CONSOLE;
 import static org.incendo.cloud.parser.standard.StringParser.stringParser;
 
-import com.google.inject.Inject;
+import cloud.commandframework.ArgumentDescription;
+import cloud.commandframework.Command;
+import cloud.commandframework.CommandManager;
+import cloud.commandframework.arguments.standard.StringArgument;
+import cloud.commandframework.context.CommandContext;
+import io.avaje.inject.Secondary;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import org.geysermc.floodgate.api.FloodgateApi;
 import org.geysermc.floodgate.api.link.LinkRequestResult;
 import org.geysermc.floodgate.api.link.PlayerLink;
@@ -50,10 +56,11 @@ import org.incendo.cloud.CommandManager;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.description.Description;
 
-@NoArgsConstructor
+@Singleton
+@Secondary
 public final class LinkAccountCommand implements FloodgateCommand {
-    @Inject private FloodgateApi api;
-    @Inject private FloodgateLogger logger;
+    @Inject FloodgateApi api;
+    @Inject FloodgateLogger logger;
 
     @Override
     public Command<PlayerAudience> buildCommand(CommandManager<UserAudience> commandManager) {

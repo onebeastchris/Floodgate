@@ -17,6 +17,14 @@ dependencies {
     api("org.java-websocket", "Java-WebSocket", Versions.javaWebsocketVersion)
     api("org.incendo", "cloud-core", Versions.cloudCore)
     api("org.bstats", "bstats-base", Versions.bstatsVersion)
+
+    api("com.google.guava:guava:31.1-jre")
+
+    api("io.avaje:avaje-inject:8.13-RC2")
+    annotationProcessor("io.avaje:avaje-inject-generator:8.13-RC2")
+
+    testImplementation("io.avaje:avaje-inject-test:8.13-RC2")
+    testAnnotationProcessor("io.avaje:avaje-inject-generator:8.13-RC2")
 }
 
 // present on all platforms

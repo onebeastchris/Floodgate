@@ -29,7 +29,8 @@ import static org.geysermc.floodgate.command.CommonCommandMessage.CHECK_CONSOLE;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import java.util.UUID;
 import lombok.Getter;
 import org.geysermc.floodgate.api.FloodgateApi;
@@ -51,15 +52,16 @@ import org.incendo.cloud.CommandManager;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.description.Description;
 
+@Singleton
 public class WhitelistCommand implements FloodgateCommand {
-    @Inject private FloodgateConfig config;
-    @Inject private HttpClient httpClient;
-    @Inject private FloodgateLogger logger;
+    @Inject FloodgateConfig config;
+    @Inject HttpClient httpClient;
+    @Inject FloodgateLogger logger;
 
     @Override
     public Command<UserAudience> buildCommand(CommandManager<UserAudience> commandManager) {
         Command.Builder<UserAudience> builder = commandManager.commandBuilder("fwhitelist",
-                Description.of("Easy way to whitelist Bedrock players"))
+                        ArgumentDescription.of("Easy way to whitelist Bedrock players"))
                 .permission(Permission.COMMAND_WHITELIST.get());
 
         commandManager.command(builder

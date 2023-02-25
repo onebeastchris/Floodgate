@@ -26,6 +26,12 @@
 package org.geysermc.floodgate.inject.bungee;
 
 import io.netty.channel.Channel;
+import io.netty.channel.ChannelHandlerContext;
+import io.netty.channel.ChannelInboundHandlerAdapter;
+import io.netty.channel.ChannelOutboundHandlerAdapter;
+import io.netty.channel.ChannelPromise;
+import jakarta.inject.Singleton;
+import java.lang.reflect.Field;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import net.md_5.bungee.api.ProxyServer;
@@ -35,6 +41,7 @@ import org.geysermc.floodgate.api.logger.FloodgateLogger;
 import org.geysermc.floodgate.inject.CommonPlatformInjector;
 
 @RequiredArgsConstructor
+@Singleton
 public final class BungeeInjector extends CommonPlatformInjector {
     private final FloodgateLogger logger;
     @Getter private boolean injected;

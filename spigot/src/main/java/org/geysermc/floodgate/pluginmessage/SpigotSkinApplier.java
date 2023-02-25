@@ -25,11 +25,11 @@
 
 package org.geysermc.floodgate.pluginmessage;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.Property;
 import com.mojang.authlib.properties.PropertyMap;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -43,8 +43,9 @@ import org.geysermc.floodgate.util.SpigotVersionSpecificMethods;
 
 @Singleton
 public final class SpigotSkinApplier implements SkinApplier {
-    private final SpigotVersionSpecificMethods versionSpecificMethods;
-    private final JavaPlugin plugin;
+    @Inject SpigotVersionSpecificMethods versionSpecificMethods;
+    @Inject JavaPlugin plugin;
+    @Inject EventBus eventBus;
 
     public SpigotSkinApplier(
             SpigotVersionSpecificMethods versionSpecificMethods,

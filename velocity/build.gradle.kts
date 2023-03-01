@@ -2,11 +2,14 @@ var log4jVersion = "2.11.2"
 var gsonVersion = "2.8.8"
 var guavaVersion = "25.1-jre"
 
-indra {
-    javaVersions {
-        // For Velocity API
-        target(11)
-    }
+dependencies {
+    api(projects.core)
+    implementation("cloud.commandframework", "cloud-velocity", Versions.cloudVersion)
+
+    annotationProcessor("io.avaje:avaje-inject-generator:8.13")
+
+    testImplementation("io.avaje:avaje-inject-test:8.13")
+    testAnnotationProcessor("io.avaje:avaje-inject-generator:8.13")
 }
 
 dependencies {

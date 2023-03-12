@@ -40,7 +40,6 @@ public class PluginMessageManager {
 
     @Inject
     public void registerChannels(Set<PluginMessageChannel> channels) {
-        channels.forEach(channel -> System.out.println(channel.getClass().getName()));
         if (!classInstanceMap.isEmpty()) {
             return;
         }

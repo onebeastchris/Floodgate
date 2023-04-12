@@ -25,12 +25,15 @@
 
 package org.geysermc.floodgate.core.config;
 
-import lombok.Getter;
+import org.geysermc.configutils.node.meta.ConfigVersion;
+import org.geysermc.configutils.node.meta.Defaults.DefaultBoolean;
+import org.geysermc.configutils.node.meta.Inherit;
 
 /**
  * The Floodgate configuration used by proxy platforms, currently Velocity and Bungeecord.
  */
-@Getter
-public final class ProxyFloodgateConfig extends FloodgateConfig {
-    private boolean sendFloodgateData;
+@Inherit(ConfigVersion.class)
+public interface ProxyFloodgateConfig extends FloodgateConfig {
+    @DefaultBoolean
+    boolean sendFloodgateData();
 }

@@ -98,16 +98,10 @@ public class FormChannel implements PluginMessageChannel {
         return pluginMessageUtils.sendMessage(player.getCorrectUniqueId(), getIdentifier(), new byte[0]);
     }
 
-    private void closeForms0(FloodgatePlayer player) {
-        Map<Short, Form> forms = player.removeProperty(PROPERTY_ACTIVE_FORMS);
-        if (forms != null && !forms.isEmpty()) {
-            for (Form form : forms.values()) {
-                try {
-                    formDefinitions.definitionFor(form).handleFormResponse(form, "");
-                } catch (Exception e) {
-                    logger.error("Error while closing form!", e);
-                }
-            }
+    public byte[] createFormData(Form form) {
+        short formId = getNextFormId();
+        if (config.proxy()) {
+            formId |= 0x8000;
         }
     }
 

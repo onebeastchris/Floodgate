@@ -134,9 +134,12 @@ public final class BungeeListener implements Listener {
 
     @EventHandler(priority = EventPriority.LOWEST)
     public void onPostLogin(PostLoginEvent event) {
-        FloodgatePlayer player = api.getPlayer(event.getPlayer().getUniqueId());
-        if (player == null) {
-            return;
+        // To fix the February 2 2022 Mojang authentication changes
+        if (!config.sendFloodgateData()) {
+            FloodgatePlayer player = api.getPlayer(event.getPlayer().getUniqueId());
+            if (player != null && !player.isLinked()) {
+                skinApplier.applySkin(player, new SkinDataImpl("", ""));
+            }
         }
 
         // Skin look up (on Spigot and friends) would result in it failing, so apply a default skin

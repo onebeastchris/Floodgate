@@ -167,10 +167,13 @@ public final class VelocityListener {
             event.setGameProfile(new GameProfile(
                     player.getCorrectUniqueId(),
                     player.getCorrectUsername(),
-                    List.of(DEFAULT_TEXTURE_PROPERTY)
-            ));
-            continuation.resume();
-            return;
+                    Collections.emptyList()
+            );
+            // The texture properties addition is to fix the February 2 2022 Mojang authentication changes
+            if (!config.sendFloodgateData() && !player.isLinked()) {
+                profile = profile.addProperty(new Property("textures", "", ""));
+            }
+            event.setGameProfile(profile);
         }
 
         // Floodgate players are seen as offline mode players, meaning we have to look up

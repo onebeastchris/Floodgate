@@ -25,76 +25,18 @@
 
 package org.geysermc.floodgate.core.link;
 
+import jakarta.inject.Singleton;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import org.checkerframework.checker.nullness.qual.NonNull;
-import org.geysermc.floodgate.api.FloodgateApi;
-import org.geysermc.floodgate.api.link.LinkRequestResult;
-import org.geysermc.floodgate.api.link.PlayerLink;
-import org.geysermc.floodgate.core.util.Utils;
-import org.geysermc.floodgate.util.LinkedPlayer;
+import org.geysermc.floodgate.core.database.entity.LinkRequest;
+import org.geysermc.floodgate.core.database.entity.LinkedPlayer;
 
 /**
- * Simple class used when PlayerLinking is disabled. This class has been made because Floodgate
- * doesn't have a default PlayerLink implementation anymore and {@link FloodgateApi#getPlayerLink()}
- * returning null} is also not an option.
+ * Simple class used when PlayerLinking is disabled
  */
-final class DisabledPlayerLink implements PlayerLink {
-    @Override
-    public void load() {
-    }
-
-    @Override
-    @NonNull
-    public CompletableFuture<LinkedPlayer> getLinkedPlayer(@NonNull UUID bedrockId) {
-        return failedFuture();
-    }
-
-    @Override
-    @NonNull
-    public CompletableFuture<Boolean> isLinkedPlayer(@NonNull UUID bedrockId) {
-        return failedFuture();
-    }
-
-    @Override
-    @NonNull
-    public CompletableFuture<Void> linkPlayer(
-            @NonNull UUID bedrockId,
-            @NonNull UUID javaId,
-            @NonNull String username) {
-        return failedFuture();
-    }
-
-    @Override
-    @NonNull
-    public CompletableFuture<Void> unlinkPlayer(@NonNull UUID javaId) {
-        return failedFuture();
-    }
-
-    @Override
-    @NonNull
-    public CompletableFuture<?> createLinkRequest(
-            @NonNull UUID javaId,
-            @NonNull String javaUsername,
-            @NonNull String bedrockUsername) {
-        return failedFuture();
-    }
-
-    @Override
-    @NonNull
-    public CompletableFuture<LinkRequestResult> verifyLinkRequest(
-            @NonNull UUID bedrockId,
-            @NonNull String javaUsername,
-            @NonNull String bedrockUsername,
-            @NonNull String code) {
-        return failedFuture();
-    }
-
-    @Override
-    public String getName() {
-        return null;
-    }
-
+@Singleton
+final class DisabledPlayerLink extends CommonPlayerLink {
     @Override
     public boolean isEnabled() {
         return false;
@@ -111,11 +53,52 @@ final class DisabledPlayerLink implements PlayerLink {
     }
 
     @Override
-    public void stop() {
+    public CompletableFuture<LinkedPlayer> addLink(
+            @NonNull UUID javaUniqueId,
+            @NonNull String javaUsername,
+            @NonNull UUID bedrockId
+    ) {
+        return failedFuture();
+    }
+
+    @Override
+    public CompletableFuture<LinkedPlayer> fetchLink(@NonNull UUID uuid) {
+        return failedFuture();
+    }
+
+    @Override
+    public CompletableFuture<Boolean> isLinked(@NonNull UUID uuid) {
+        return failedFuture();
+    }
+
+    @Override
+    public CompletableFuture<Void> unlink(@NonNull UUID uuid) {
+        return failedFuture();
+    }
+
+    @Override
+    public CompletableFuture<LinkRequest> createLinkRequest(
+            @NonNull UUID javaUniqueId,
+            @NonNull String javaUsername,
+            @NonNull String bedrockUsername,
+            @NonNull String code
+    ) {
+        return failedFuture();
+    }
+
+    @Override
+    public CompletableFuture<LinkRequest> linkRequest(@NonNull String javaUsername) {
+        return failedFuture();
+    }
+
+    @Override
+    public CompletableFuture<Void> invalidateLinkRequest(@NonNull LinkRequest request) {
+        return failedFuture();
     }
 
     private <U> CompletableFuture<U> failedFuture() {
-        return Utils.failedFuture(new IllegalStateException(
-                "Cannot perform this action when PlayerLinking is disabled"));
+        return CompletableFuture.failedFuture(new IllegalStateException(
+                "Cannot perform this action when PlayerLinking is disabled"
+        ));
     }
 }

@@ -31,14 +31,12 @@ public interface Properties {
     public static PropertySource defaults() {
         return PropertySource.of(
                 "floodgate-properties",
-                "micronaut.data.mongodb.create-collections", true,
-                "mongodb.uri", "mongodb://root:root@localhost:27017/test?authSource=admin",
-                "mongodb.uuid-representation", "standard",
                 "datasources.default.url", "jdbc:h2:./test",
                 "datasources.default.username", "sa",
                 "datasources.default.password", "",
-                "datasources.default.schema-generate", "create",
-                "datasources.default.dialect", "H2"
+                "datasources.default.driverClassName", "org.h2.Driver",
+                "jpa.default.properties.hibernate.hbm2ddl.auto", "update",
+                "jpa.default.properties.hibernate.show_sql", "true"
         );
     }
 }

@@ -25,19 +25,21 @@
 
 package org.geysermc.floodgate.core.database.entity;
 
+import io.micronaut.core.annotation.AccessorsStyle;
 import java.util.Objects;
 import java.util.UUID;
 import javax.persistence.Entity;
 import javax.persistence.Id;
 
 @Entity
+@AccessorsStyle(readPrefixes = "", writePrefixes = "")
 public class LinkedPlayer {
     @Id
     private UUID bedrockId;
     private UUID javaUniqueId;
     private String javaUsername;
 
-    public UUID getBedrockId() {
+    public UUID bedrockId() {
         return bedrockId;
     }
 
@@ -46,7 +48,7 @@ public class LinkedPlayer {
         return this;
     }
 
-    public UUID getJavaUniqueId() {
+    public UUID javaUniqueId() {
         return javaUniqueId;
     }
 
@@ -55,7 +57,7 @@ public class LinkedPlayer {
         return this;
     }
 
-    public String getJavaUsername() {
+    public String javaUsername() {
         return javaUsername;
     }
 
@@ -74,13 +76,12 @@ public class LinkedPlayer {
         }
         var that = (LinkedPlayer) obj;
         return Objects.equals(this.bedrockId, that.bedrockId) &&
-                Objects.equals(this.javaUniqueId, that.javaUniqueId) &&
-                Objects.equals(this.javaUsername, that.javaUsername);
+                Objects.equals(this.javaUniqueId, that.javaUniqueId);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(bedrockId, javaUniqueId, javaUsername);
+        return Objects.hash(bedrockId, javaUniqueId);
     }
 
     @Override

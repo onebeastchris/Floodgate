@@ -3,7 +3,10 @@ var guavaVersion = "21.0"
 
 dependencies {
     api(projects.core)
-    implementation("org.incendo", "cloud-bungee", Versions.cloudVersion)
+    annotationProcessor(projects.core)
+    implementation(projects.isolation)
+
+    implementation("cloud.commandframework", "cloud-bungee", Versions.cloudVersion)
 }
 
 relocate("com.google.inject")

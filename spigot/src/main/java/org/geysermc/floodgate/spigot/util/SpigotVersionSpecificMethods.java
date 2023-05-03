@@ -25,11 +25,8 @@
 
 package org.geysermc.floodgate.spigot.util;
 
-import com.mojang.authlib.GameProfile;
-import com.mojang.authlib.properties.Property;
-import com.mojang.authlib.properties.PropertyMap;
-import java.lang.reflect.Constructor;
-import java.lang.reflect.Field;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import java.lang.reflect.Method;
 import java.util.HashMap;
 import java.util.Map;
@@ -41,6 +38,7 @@ import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.geysermc.floodgate.core.util.ReflectionUtils;
 
+@Singleton
 public final class SpigotVersionSpecificMethods {
     private static final Method GET_SPIGOT;
     private static final Method OLD_GET_LOCALE;
@@ -80,11 +78,7 @@ public final class SpigotVersionSpecificMethods {
         MULTIMAP_FROM_MAP = ReflectionUtils.getMethod(multimaps, "forMap", Map.class);
     }
 
-    private final JavaPlugin plugin;
-
-    public SpigotVersionSpecificMethods(JavaPlugin plugin) {
-        this.plugin = plugin;
-    }
+    @Inject JavaPlugin plugin;
 
     public GameProfile createGameProfile(GameProfile oldProfile, Property textureProperty) {
         String name = (String) ReflectionUtils.getValue(oldProfile, PROFILE_NAME_FIELD);

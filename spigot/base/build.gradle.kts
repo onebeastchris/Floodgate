@@ -1,8 +1,7 @@
 dependencies {
     api(projects.core)
     annotationProcessor(projects.core)
-
-    implementation(projects.isolation)
+    compileOnlyApi(projects.isolation)
 
     implementation(libs.cloud.bukkit)
     // hack to make pre 1.12 work
@@ -11,7 +10,6 @@ dependencies {
     compileOnlyApi(libs.folia.api)
 }
 
-relocate("com.google.inject")
 relocate("net.kyori")
 relocate("org.incendo.cloud")
 relocate("io.leangen.geantyref") // used in cloud
@@ -23,9 +21,11 @@ relocate("it.unimi")
 // since 1.20
 relocate("org.yaml")
 
-// these dependencies are already present on the platform
 provided(libs.authlib)
-provided(libs.netty.transport)
-provided(libs.netty.codec)
 provided(libs.gson)
 provided(libs.snakeyaml)
+// don't include libraries that Floodgate interacts with,
+// as it'll otherwise result in a loader constraint violation
+provided(libs.netty.transport)
+provided(libs.netty.codec)
+provided(libs.slf4j)

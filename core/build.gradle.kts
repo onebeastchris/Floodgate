@@ -8,8 +8,10 @@ plugins {
 
 dependencies {
     api(projects.api)
-    api("org.geysermc.api", "base-api", "feature-floodgate-merge-1.0.0-SNAPSHOT")
-    api("org.geysermc.configutils", "configutils", Versions.configUtilsVersion)
+    api(libs.base.api)
+    compileOnlyApi(projects.isolation)
+    api(libs.config.utils)
+    annotationProcessor(libs.config.utils.ap)
 
     api(libs.bundles.fastutil)
     api(libs.java.websocket)

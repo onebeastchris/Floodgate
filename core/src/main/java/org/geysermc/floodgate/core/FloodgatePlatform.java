@@ -25,11 +25,9 @@
 
 package org.geysermc.floodgate.core;
 
-import com.google.inject.Guice;
-import com.google.inject.Inject;
-import com.google.inject.Injector;
-import com.google.inject.Module;
-import java.util.List;
+import io.micronaut.context.ApplicationContext;
+import io.micronaut.context.Qualifier;
+import java.util.Map;
 import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -83,7 +81,7 @@ public abstract class FloodgatePlatform {
 
         injector = context.getBean(PlatformInjector.class);
 
-        GeyserApiBase api = guice.getInstance(GeyserApiBase.class);
+        GeyserApiBase api = context.getBean(GeyserApiBase.class);
         InstanceHolder.set(
                 guice.getInstance(FloodgateApi.class),
                 guice.getInstance(PlayerLink.class),
@@ -135,7 +133,10 @@ public abstract class FloodgatePlatform {
         return config.isProxy();
     }
 
-    public <T> T getInstance(Class<T> clazz) {
-        return guice.getInstance(clazz);
+    public <T> T getBean(Class<T> clazz) {
+        return context.getBean(clazz);
+    }
+    public <T> T getBean(Class<T> clazz, Qualifier<T> qualifier) {
+        return context.getBean(clazz, qualifier);
     }
 }

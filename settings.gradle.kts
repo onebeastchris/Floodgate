@@ -61,7 +61,7 @@ include(":api")
 include(":ap")
 include(":core")
 include(":universal")
-include(":database")
+//include(":database")
 include(":isolation")
 
 arrayOf("bungee", "spigot", "velocity").forEach { platform ->

@@ -9,17 +9,10 @@ dependencies {
     implementation(libs.cloud.velocity)
 }
 
-dependencies {
-    api(projects.core)
-    implementation("org.incendo", "cloud-velocity", Versions.cloudVersion)
-}
-
-relocate("org.incendo.cloud")
-// used in cloud
-relocate("io.leangen.geantyref")
+relocate("cloud.commandframework")
+relocate("io.leangen.geantyref") // used in cloud
 
 relocate("org.yaml.snakeyaml")
-
 
 // these dependencies are already present on the platform
 provided(libs.gson)

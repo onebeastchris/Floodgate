@@ -32,7 +32,7 @@ import java.nio.file.Path;
 import org.geysermc.floodgate.config.FloodgateConfig;
 
 @Singleton
-public class SpigotPlatformUtils extends PlatformUtils {
+public final class SpigotPlatformUtils extends PlatformUtils {
     @Override
     public AuthType authType() {
         if (Bukkit.getOnlineMode()) {

@@ -27,13 +27,13 @@ package org.geysermc.floodgate.spigot.util;
 
 import static org.geysermc.floodgate.core.util.ReflectionUtils.castedStaticBooleanValue;
 import static org.geysermc.floodgate.core.util.ReflectionUtils.getBooleanValue;
-import static org.geysermc.floodgate.core.util.ReflectionUtils.getClassOrFallback;
 import static org.geysermc.floodgate.core.util.ReflectionUtils.getClassSilently;
 import static org.geysermc.floodgate.core.util.ReflectionUtils.getField;
 import static org.geysermc.floodgate.core.util.ReflectionUtils.getFieldOfType;
 import static org.geysermc.floodgate.core.util.ReflectionUtils.getMethod;
 import static org.geysermc.floodgate.core.util.ReflectionUtils.getValue;
 import static org.geysermc.floodgate.core.util.ReflectionUtils.invoke;
+import static org.geysermc.floodgate.spigot.util.MappingUtils.classFor;
 
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.ChannelHandlerContext;
@@ -43,7 +43,6 @@ import java.lang.reflect.Method;
 import java.net.SocketAddress;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
-import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.geysermc.floodgate.core.util.Constants;
@@ -96,65 +95,22 @@ public class ClassNames {
     public static final boolean IS_POST_LOGIN_HANDLER;
 
     static {
-        // ahhhhhhh, this class should really be reworked at this point
-
-        String[] versionSplit = Bukkit.getServer().getClass().getPackage().getName().split("\\.");
-        // Paper, since 1.20.5, no longer relocates CraftBukkit classes
-        // and NMS classes aren't relocated for a few versions now (both Spigot & Paper)
-        if (versionSplit.length <= 3 && getClassSilently("net.minecraft.server.MinecraftServer") == null) {
-            throw new IllegalStateException(
-                    "Was unable to find net.minecraft.server.MinecraftServer. " +
-                    "We don't support Mojmap yet"
-            );
-        }
-        // Makes it that we don't have to lookup both the new and the old
-        // 'org.bukkit.craftbukkit. + version + CraftPlayer' will be .CraftPlayer on new
-        // versions and .v1_8R3.CraftPlayer on older versions
-        String version = versionSplit.length > 3 ? versionSplit[3] + '.' : "";
-        String nmsPackage = "net.minecraft.server." + version;
-
-
         // SpigotSkinApplier
-        Class<?> craftPlayerClass = getClassOrFallback(
-                "org.bukkit.craftbukkit.entity.CraftPlayer",
-                "org.bukkit.craftbukkit." + version + "entity.CraftPlayer"
-        );
+        Class<?> craftPlayerClass = MappingUtils.craftbukkitClass("entity.CraftPlayer");
         GET_PROFILE_METHOD = getMethod(craftPlayerClass, "getProfile");
         requireNonNull(GET_PROFILE_METHOD, "Get profile method");
 
-        GET_ENTITY_HUMAN_METHOD = getMethod(craftPlayerClass, "getHandle");
-        Class<?> entityHumanClass = getClassOrFallbackSilently(
-                "net.minecraft.world.entity.player.EntityHuman",
-                "net.minecraft.world.entity.player.Player"
-        );
-        if (entityHumanClass != null) {
-            // Spigot obfuscates field name
-            GAME_PROFILE_FIELD = getFieldOfType(entityHumanClass, GameProfile.class);
-        } else {
-            GAME_PROFILE_FIELD = null;
-        }
 
         // SpigotInjector
-        MINECRAFT_SERVER = getClassOrFallback(
-                "net.minecraft.server.MinecraftServer",
-                nmsPackage + "MinecraftServer"
-        );
+        MINECRAFT_SERVER = classFor("net.minecraft.server", "MinecraftServer");
 
-        SERVER_CONNECTION = getClassOrFallback(
-                "net.minecraft.server.network.ServerConnectionListener",
-                "net.minecraft.server.network.ServerConnection",
-                nmsPackage + "ServerConnection"
+        SERVER_CONNECTION = classFor(
+                "net.minecraft.server.network", "ServerConnectionListener", "ServerConnection"
         );
 
         // WhitelistUtils
-        Class<?> craftServerClass = getClassOrFallback(
-                "org.bukkit.craftbukkit.CraftServer",
-                "org.bukkit.craftbukkit." + version + "CraftServer"
-        );
-        Class<OfflinePlayer> craftOfflinePlayerClass = ReflectionUtils.getCastedClassOrFallback(
-                "org.bukkit.craftbukkit.CraftOfflinePlayer",
-                "org.bukkit.craftbukkit." + version + "CraftOfflinePlayer"
-        );
+        Class<?> craftServerClass = MappingUtils.craftbukkitClass("CraftServer");
+        Class<OfflinePlayer> craftOfflinePlayerClass = MappingUtils.craftbukkitClass("CraftOfflinePlayer");
 
         CRAFT_OFFLINE_PLAYER_CONSTRUCTOR = ReflectionUtils.getConstructor(
                 craftOfflinePlayerClass, true, craftServerClass, GameProfile.class);
@@ -172,33 +128,30 @@ public class ClassNames {
         }
 
         // SpigotDataHandler
-        Class<?> networkManager = getClassOrFallback(
-                "net.minecraft.network.Connection",
-                "net.minecraft.network.NetworkManager",
-                nmsPackage + "NetworkManager"
-        );
+        Class<?> networkManager =
+                classFor("net.minecraft.network", "Connection", "NetworkManager");
 
         SOCKET_ADDRESS = getFieldOfType(networkManager, SocketAddress.class, false);
 
-        HANDSHAKE_PACKET = getClassOrFallback(
-                "net.minecraft.network.protocol.handshake.ClientIntentionPacket",
-                "net.minecraft.network.protocol.handshake.PacketHandshakingInSetProtocol",
-                nmsPackage + "PacketHandshakingInSetProtocol"
+        HANDSHAKE_PACKET = classFor(
+                "net.minecraft.network.protocol.handshake",
+                "ClientIntentionPacket",
+                "PacketHandshakingInSetProtocol"
         );
 
         HANDSHAKE_HOST = getFieldOfType(HANDSHAKE_PACKET, String.class);
         requireNonNull(HANDSHAKE_HOST, "Handshake host");
 
-        LOGIN_START_PACKET = getClassOrFallback(
-                "net.minecraft.network.protocol.login.ServerboundHelloPacket",
-                "net.minecraft.network.protocol.login.PacketLoginInStart",
-                nmsPackage + "PacketLoginInStart"
+        LOGIN_START_PACKET = classFor(
+                "net.minecraft.network.protocol.login",
+                "ServerboundHelloPacket",
+                "PacketLoginInStart"
         );
 
-        LOGIN_LISTENER = getClassOrFallback(
-                "net.minecraft.server.network.ServerLoginPacketListenerImpl",
-                "net.minecraft.server.network.LoginListener",
-                nmsPackage + "LoginListener"
+        LOGIN_LISTENER = classFor(
+                "net.minecraft.server.network",
+                "ServerLoginPacketListenerImpl",
+                "LoginListener"
         );
 
         LOGIN_PROFILE = getFieldOfType(LOGIN_LISTENER, GameProfile.class);
@@ -218,17 +171,15 @@ public class ClassNames {
         INIT_UUID = getMethod(LOGIN_LISTENER, "initUUID");
         requireNonNull(INIT_UUID, "initUUID from LoginListener");
 
-        // somewhere during 1.20.4 md_5 moved PreLogin logic to CraftBukkit
-        CALL_PLAYER_PRE_LOGIN_EVENTS = getMethod(
-                LOGIN_LISTENER,
-                "callPlayerPreLoginEvents",
-                GameProfile.class
-        );
+        Class<?> packetListenerClass = classFor("net.minecraft.network", "PacketListener");
         PACKET_LISTENER = getFieldOfType(networkManager, packetListenerClass);
         requireNonNull(PACKET_LISTENER, "Packet listener");
 
-        if (IS_POST_LOGIN_HANDLER) {
-            makeAccessible(CALL_PLAYER_PRE_LOGIN_EVENTS);
+        LOGIN_HANDLER = classFor(
+                "net.minecraft.server.network",
+                "ServerLoginPacketListenerImpl$LoginHandler",
+                "LoginListener$LoginHandler"
+        );
 
         LOGIN_HANDLER_CONSTRUCTOR =
                 ReflectionUtils.getConstructor(LOGIN_HANDLER, true, LOGIN_LISTENER);

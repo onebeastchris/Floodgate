@@ -28,18 +28,17 @@ package org.geysermc.floodgate.core.api;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import java.nio.charset.StandardCharsets;
-import org.geysermc.floodgate.core.crypto.FloodgateCipher;
+import org.geysermc.floodgate.core.crypto.FloodgateDataCodec;
 import org.geysermc.floodgate.core.scope.ProxyOnly;
 import org.geysermc.floodgate.util.BedrockData;
 
 @Singleton
 public final class ProxyFloodgateApi extends SimpleFloodgateApi {
-    @Inject
-    FloodgateCipher cipher;
+    @Inject FloodgateDataCodec dataCodec;
 
     public byte[] createEncryptedData(BedrockData bedrockData) {
         try {
-            return cipher.encryptFromString(bedrockData.toString());
+            return dataCodec.encodeFromString(bedrockData.toString());
         } catch (Exception exception) {
             throw new IllegalStateException("We failed to create the encrypted data, " +
                     "but creating encrypted data is mandatory!", exception);

@@ -41,8 +41,8 @@ import io.netty.channel.ChannelPromise;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import org.geysermc.api.connection.Connection;
-import org.geysermc.floodgate.api.ProxyFloodgateApi;
-import org.geysermc.floodgate.player.FloodgateConnection;
+import org.geysermc.floodgate.core.api.ProxyFloodgateApi;
+import org.geysermc.floodgate.core.connection.FloodgateConnection;
 import org.geysermc.floodgate.util.BedrockData;
 
 @SuppressWarnings("ConstantConditions")

@@ -128,9 +128,7 @@ public abstract class FloodgatePlatform {
         context.close();
     }
 
-    public boolean isProxy() {
-        return config.isProxy();
-    }
+    abstract public boolean isProxy();
 
     public <T> T getBean(Class<T> clazz) {
         return context.getBean(clazz);

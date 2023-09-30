@@ -62,12 +62,7 @@ public class VelocityPlatform extends FloodgatePlatform {
     }
 
     @Override
-    protected List<Module> postEnableStageModules() {
-        return Utils.asList(
-                new CommandModule(),
-                new VelocityListenerModule(),
-                new VelocityAddonModule(),
-                new PluginMessageModule()
-        );
+    public boolean isProxy() {
+        return true;
     }
 }

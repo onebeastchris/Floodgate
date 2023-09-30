@@ -55,12 +55,7 @@ public class BungeePlatform extends FloodgatePlatform {
     }
 
     @Override
-    protected List<Module> postEnableStageModules() {
-        return Utils.asList(
-                new CommandModule(),
-                new BungeeListenerModule(),
-                new BungeeAddonModule(),
-                new PluginMessageModule()
-        );
+    public boolean isProxy() {
+        return true;
     }
 }

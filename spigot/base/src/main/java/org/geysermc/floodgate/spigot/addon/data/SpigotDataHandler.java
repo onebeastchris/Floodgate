@@ -83,10 +83,10 @@ public final class SpigotDataHandler extends CommonNettyDataHandler {
             // 1.20.2 and above
             try {
                 Object[] components = new Object[]{
-                    ClassNames.HANDSHAKE_PROTOCOL.get(handshakePacket),
-                    hostname,
-                    ClassNames.HANDSHAKE_PORT.get(handshakePacket),
-                    ClassNames.HANDSHAKE_INTENTION.get(handshakePacket)
+                        ClassNames.HANDSHAKE_PORT.get(handshakePacket),
+                        hostname,
+                        ClassNames.HANDSHAKE_PROTOCOL.get(handshakePacket),
+                        ClassNames.HANDSHAKE_INTENTION.get(handshakePacket)
                 };
 
                 return ClassNames.HANDSHAKE_PACKET_CONSTRUCTOR.newInstance(components);
@@ -188,27 +188,23 @@ public final class SpigotDataHandler extends CommonNettyDataHandler {
 
             // we have to fake the offline player (login) cycle
 
+            Object loginHandler = ClassNames.LOGIN_HANDLER_CONSTRUCTOR.newInstance(packetListener);
+
             if (ClassNames.IS_PRE_1_20_2) {
                 // 1.20.1 and below
-                // - set profile, otherwise the username doesn't change
-                // - LoginListener#initUUID
-                // - new LoginHandler().fireEvents();
+
+                // LoginListener#initUUID
+                // new LoginHandler().fireEvents();
+
                 // and the tick of LoginListener will do the rest
 
-                Object loginHandler = ClassNames.LOGIN_HANDLER_CONSTRUCTOR.newInstance(packetListener);
-                setValue(packetListener, ClassNames.LOGIN_PROFILE, gameProfile);
                 ClassNames.INIT_UUID.invoke(packetListener);
                 ClassNames.FIRE_LOGIN_EVENTS.invoke(loginHandler);
-            } else if (!ClassNames.IS_POST_LOGIN_HANDLER) {
-                // 1.20.2 until somewhere in 1.20.4 we can directly register the profile
-
-                Object loginHandler = ClassNames.LOGIN_HANDLER_CONSTRUCTOR.newInstance(packetListener);
-                ClassNames.FIRE_LOGIN_EVENTS_GAME_PROFILE.invoke(loginHandler, gameProfile);
             } else {
-                // somewhere during 1.20.4 md_5 moved stuff to CraftBukkit
+                // 1.20.2 and above we directly register the profile
 
-            Object loginHandler = ClassNames.LOGIN_HANDLER_CONSTRUCTOR.newInstance(packetListener);
-            ClassNames.FIRE_LOGIN_EVENTS.invoke(loginHandler);
+                ClassNames.FIRE_LOGIN_EVENTS_GAME_PROFILE.invoke(loginHandler, gameProfile);
+            }
 
             ctx.pipeline().remove(this);
             return true;

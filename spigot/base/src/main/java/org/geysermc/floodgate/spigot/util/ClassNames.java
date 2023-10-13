@@ -28,11 +28,13 @@ package org.geysermc.floodgate.spigot.util;
 import static org.geysermc.floodgate.core.util.ReflectionUtils.castedStaticBooleanValue;
 import static org.geysermc.floodgate.core.util.ReflectionUtils.getBooleanValue;
 import static org.geysermc.floodgate.core.util.ReflectionUtils.getClassSilently;
+import static org.geysermc.floodgate.core.util.ReflectionUtils.getConstructor;
 import static org.geysermc.floodgate.core.util.ReflectionUtils.getField;
 import static org.geysermc.floodgate.core.util.ReflectionUtils.getFieldOfType;
 import static org.geysermc.floodgate.core.util.ReflectionUtils.getMethod;
 import static org.geysermc.floodgate.core.util.ReflectionUtils.getValue;
 import static org.geysermc.floodgate.core.util.ReflectionUtils.invoke;
+import static org.geysermc.floodgate.core.util.ReflectionUtils.makeAccessible;
 import static org.geysermc.floodgate.spigot.util.MappingUtils.classFor;
 
 import com.mojang.authlib.GameProfile;
@@ -43,6 +45,7 @@ import java.lang.reflect.Method;
 import java.net.SocketAddress;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
+import javax.annotation.CheckForNull;
 import org.bukkit.OfflinePlayer;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.geysermc.floodgate.core.util.Constants;
@@ -55,12 +58,11 @@ public class ClassNames {
     public static final Class<?> HANDSHAKE_PACKET;
     public static final Class<?> LOGIN_START_PACKET;
     public static final Class<?> LOGIN_LISTENER;
+    public static final Class<?> LOGIN_HANDLER;
     @Nullable public static final Class<?> CLIENT_INTENT;
 
-    @Nullable public static final Constructor<OfflinePlayer> CRAFT_OFFLINE_PLAYER_CONSTRUCTOR;
-    @Nullable public static final Constructor<OfflinePlayer> CRAFT_NEW_OFFLINE_PLAYER_CONSTRUCTOR;
-    @Nullable public static final Constructor<?> NAME_AND_ID_CONSTRUCTOR;
-    @Nullable public static final Constructor<?> LOGIN_HANDLER_CONSTRUCTOR;
+    public static final Constructor<OfflinePlayer> CRAFT_OFFLINE_PLAYER_CONSTRUCTOR;
+    public static final Constructor<?> LOGIN_HANDLER_CONSTRUCTOR;
     @Nullable public static final Constructor<?> HANDSHAKE_PACKET_CONSTRUCTOR;
 
     public static final Field SOCKET_ADDRESS;
@@ -85,14 +87,11 @@ public class ClassNames {
     @Nullable public static final Method INIT_UUID;
     @Nullable public static final Method FIRE_LOGIN_EVENTS;
     @Nullable public static final Method FIRE_LOGIN_EVENTS_GAME_PROFILE;
-    @Nullable public static final Method CALL_PLAYER_PRE_LOGIN_EVENTS;
-    @Nullable public static final Method START_CLIENT_VERIFICATION;
 
     public static final Field BUNGEE;
 
     public static final boolean IS_FOLIA;
     public static final boolean IS_PRE_1_20_2;
-    public static final boolean IS_POST_LOGIN_HANDLER;
 
     static {
         // SpigotSkinApplier
@@ -112,7 +111,7 @@ public class ClassNames {
         Class<?> craftServerClass = MappingUtils.craftbukkitClass("CraftServer");
         Class<OfflinePlayer> craftOfflinePlayerClass = MappingUtils.craftbukkitClass("CraftOfflinePlayer");
 
-        CRAFT_OFFLINE_PLAYER_CONSTRUCTOR = ReflectionUtils.getConstructor(
+        CRAFT_OFFLINE_PLAYER_CONSTRUCTOR = getConstructor(
                 craftOfflinePlayerClass, true, craftServerClass, GameProfile.class);
 
         if (CRAFT_OFFLINE_PLAYER_CONSTRUCTOR == null) { // Changed in 1.21.9
@@ -169,10 +168,18 @@ public class ClassNames {
         // there are multiple no-arg void methods
         // Pre 1.20.2 uses initUUID so if it's null, we're on 1.20.2 or later
         INIT_UUID = getMethod(LOGIN_LISTENER, "initUUID");
-        requireNonNull(INIT_UUID, "initUUID from LoginListener");
+        IS_PRE_1_20_2 = INIT_UUID != null;
 
-        Class<?> packetListenerClass = classFor("net.minecraft.network", "PacketListener");
-        PACKET_LISTENER = getFieldOfType(networkManager, packetListenerClass);
+        if (IS_PRE_1_20_2) {
+            Class<?> packetListenerClass = classFor("net.minecraft.network", "PacketListener");
+            PACKET_LISTENER = getFieldOfType(networkManager, packetListenerClass);
+        } else {
+            // We get the field by name on 1.20.2+ as there are now multiple fields of this type in network manager
+
+            // PacketListener packetListener of NetworkManager
+            PACKET_LISTENER = MappingUtils.fieldFor(networkManager, "packetListener", "q");
+            makeAccessible(PACKET_LISTENER);
+        }
         requireNonNull(PACKET_LISTENER, "Packet listener");
 
         LOGIN_HANDLER = classFor(
@@ -182,11 +189,15 @@ public class ClassNames {
         );
 
         LOGIN_HANDLER_CONSTRUCTOR =
-                ReflectionUtils.getConstructor(LOGIN_HANDLER, true, LOGIN_LISTENER);
+                getConstructor(LOGIN_HANDLER, true, LOGIN_LISTENER);
         requireNonNull(LOGIN_HANDLER_CONSTRUCTOR, "LoginHandler constructor");
 
         FIRE_LOGIN_EVENTS = getMethod(LOGIN_HANDLER, "fireEvents");
-        requireNonNull(FIRE_LOGIN_EVENTS, "fireEvents from LoginHandler");
+
+        // LoginHandler().fireEvents(GameProfile)
+        FIRE_LOGIN_EVENTS_GAME_PROFILE = getMethod(LOGIN_HANDLER, "fireEvents", GameProfile.class);
+        requireNonNull(FIRE_LOGIN_EVENTS, FIRE_LOGIN_EVENTS_GAME_PROFILE,
+                "fireEvents from LoginHandler", "fireEvents(GameProfile) from LoginHandler");
 
             LOGIN_HANDLER_CONSTRUCTOR =
                     ReflectionUtils.getConstructor(loginHandler, true, LOGIN_LISTENER);
@@ -261,35 +272,23 @@ public class ClassNames {
             // PacketHandshakingInSetProtocol is now a record
             // This means its fields are now private and final
             // We therefore must use reflection to obtain the constructor
-            CLIENT_INTENT = getClassOrFallback(
-                    "net.minecraft.network.protocol.handshake.ClientIntent",
-                    nmsPackage + "ClientIntent"
-            );
-            checkNotNull(CLIENT_INTENT, "Client intent enum");
+            CLIENT_INTENT = classFor("net.minecraft.network.protocol.handshake", "ClientIntent");
+            requireNonNull(CLIENT_INTENT, "Client intent enum");
 
             HANDSHAKE_PACKET_CONSTRUCTOR = getConstructor(HANDSHAKE_PACKET, false, int.class,
                     String.class, int.class, CLIENT_INTENT);
-            checkNotNull(HANDSHAKE_PACKET_CONSTRUCTOR, "Handshake packet constructor");
+            requireNonNull(HANDSHAKE_PACKET_CONSTRUCTOR, "Handshake packet constructor");
 
-            Field a = getField(HANDSHAKE_PACKET, "STREAM_CODEC", "a");
-            checkNotNull(a, "Handshake \"a\" field (protocol version, or stream codec)");
-
-            if (a.getType().isPrimitive()) { // 1.20.2 - 1.20.4: a is the protocol version (int)
-                HANDSHAKE_PROTOCOL = a;
-                HANDSHAKE_PORT = getField(HANDSHAKE_PACKET, "c");
-            } else { // 1.20.5: a is the stream_codec thing, so everything is shifted
-                HANDSHAKE_PROTOCOL = getField(HANDSHAKE_PACKET, "protocolVersion", "b");
-                HANDSHAKE_PORT = getField(HANDSHAKE_PACKET, "port", "d");
-            }
-
-            checkNotNull(HANDSHAKE_PROTOCOL, "Handshake protocol");
-            makeAccessible(HANDSHAKE_PROTOCOL);
-
-            checkNotNull(HANDSHAKE_PORT, "Handshake port");
+            HANDSHAKE_PORT = MappingUtils.fieldFor(HANDSHAKE_PACKET, "port", "a");
+            requireNonNull(HANDSHAKE_PORT, "Handshake port");
             makeAccessible(HANDSHAKE_PORT);
 
+            HANDSHAKE_PROTOCOL = MappingUtils.fieldFor(HANDSHAKE_PACKET, "protocolVersion", "c");
+            requireNonNull(HANDSHAKE_PROTOCOL, "Handshake protocol");
+            makeAccessible(HANDSHAKE_PROTOCOL);
+
             HANDSHAKE_INTENTION = getFieldOfType(HANDSHAKE_PACKET, CLIENT_INTENT);
-            checkNotNull(HANDSHAKE_INTENTION, "Handshake intention");
+            requireNonNull(HANDSHAKE_INTENTION, "Handshake intention");
             makeAccessible(HANDSHAKE_INTENTION);
         } else {
             CLIENT_INTENT = null;
@@ -305,13 +304,13 @@ public class ClassNames {
     }
 
     // Ensure one of two is not null
-    private static <T> T checkNotNull(
+    private static <T> T requireNonNull(
             @CheckForNull T toCheck,
             @CheckForNull T toCheck2,
             @CheckForNull String objectName,
             @CheckForNull String objectName2
     ) {
-        return Preconditions.checkNotNull(toCheck != null ? toCheck : toCheck2,
+        return Objects.requireNonNull(toCheck != null ? toCheck : toCheck2,
                 objectName2 + " cannot be null if " + objectName + " is null");
     }
 }

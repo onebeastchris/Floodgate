@@ -91,12 +91,12 @@ public final class BungeeSkinApplier implements SkinApplier {
 
         SkinData currentSkin = currentSkin(properties);
 
-        SkinApplyEvent event = new SkinApplyEventImpl(floodgatePlayer, currentSkin, skinData);
-        event.setCancelled(!internal && floodgatePlayer.isLinked());
+        SkinApplyEvent event = new SkinApplyEventImpl(connection, currentSkin, skinData);
+        event.cancelled(connection.isLinked());
 
         eventBus.fire(event);
 
-        if (event.isCancelled()) {
+        if (event.cancelled()) {
             return;
         }
 

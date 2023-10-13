@@ -25,6 +25,8 @@
 
 package org.geysermc.floodgate.spigot.util;
 
+import com.mojang.authlib.properties.Property;
+import com.mojang.authlib.properties.PropertyMap;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import java.lang.reflect.Method;
@@ -36,6 +38,8 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.geysermc.floodgate.api.event.skin.SkinApplyEvent;
+import org.geysermc.floodgate.core.skin.SkinDataImpl;
 import org.geysermc.floodgate.core.util.ReflectionUtils;
 
 @Singleton
@@ -44,14 +48,8 @@ public final class SpigotVersionSpecificMethods {
     private static final Method OLD_GET_LOCALE;
     private static final boolean NEW_VISIBILITY;
 
-    private static final Method NEW_PROPERTY_VALUE;
-    private static final Method NEW_PROPERTY_SIGNATURE;
-    private static final Method NEW_GAME_PROFILE_PROPERTIES;
-    private static final Constructor<GameProfile> RECORD_GAME_PROFILE_CONSTRUCTOR;
-    private static final Constructor<PropertyMap> IMMUTABLE_PROPERTY_MAP_CONSTRUCTOR;
-    private static final Method MULTIMAP_FROM_MAP;
-    private static final Field PROFILE_NAME_FIELD;
-    private static final Field PROFILE_UUID_FIELD;
+    private static final Method OLD_PROPERTY_VALUE;
+    private static final Method OLD_PROPERTY_SIGNATURE;
 
     static {
         GET_SPIGOT = ReflectionUtils.getMethod(Player.class, "spigot");
@@ -62,20 +60,8 @@ public final class SpigotVersionSpecificMethods {
                 Plugin.class, Player.class
         );
 
-        NEW_PROPERTY_VALUE = ReflectionUtils.getMethod(Property.class, "value");
-        NEW_PROPERTY_SIGNATURE = ReflectionUtils.getMethod(Property.class, "signature");
-        NEW_GAME_PROFILE_PROPERTIES = ReflectionUtils.getMethod(
-                GameProfile.class, "properties");
-        RECORD_GAME_PROFILE_CONSTRUCTOR = ReflectionUtils.getConstructor(
-                GameProfile.class, true, UUID.class, String.class, PropertyMap.class);
-        IMMUTABLE_PROPERTY_MAP_CONSTRUCTOR = (Constructor<PropertyMap>)
-                PropertyMap.class.getConstructors()[0];
-        PROFILE_NAME_FIELD = ReflectionUtils.getField(GameProfile.class, "name");
-        PROFILE_UUID_FIELD = ReflectionUtils.getField(GameProfile.class, "id");
-        // Avoid relocation for this class.
-        Class<?> multimaps = ReflectionUtils.getClass(String.join(".", "com",
-                "google", "common", "collect", "Multimaps"));
-        MULTIMAP_FROM_MAP = ReflectionUtils.getMethod(multimaps, "forMap", Map.class);
+        OLD_PROPERTY_VALUE = ReflectionUtils.getMethod(Property.class, "getValue");
+        OLD_PROPERTY_SIGNATURE = ReflectionUtils.getMethod(Property.class, "getSignature");
     }
 
     @Inject JavaPlugin plugin;
@@ -133,23 +119,16 @@ public final class SpigotVersionSpecificMethods {
         hideAndShowPlayer0(on, target);
     }
 
-    public SkinApplyEvent.SkinData currentSkin(GameProfile profile) {
-        PropertyMap properties;
-        if (NEW_GAME_PROFILE_PROPERTIES != null) {
-            properties = ReflectionUtils.castedInvoke(profile, NEW_GAME_PROFILE_PROPERTIES);
-        } else {
-            properties = profile.getProperties();
-        }
-
+    public SkinApplyEvent.SkinData currentSkin(PropertyMap properties) {
         for (Property property : properties.get("textures")) {
             String value;
             String signature;
-            if (NEW_PROPERTY_VALUE != null) {
-                value = ReflectionUtils.castedInvoke(property, NEW_PROPERTY_VALUE);
-                signature = ReflectionUtils.castedInvoke(property, NEW_PROPERTY_SIGNATURE);
+            if (OLD_PROPERTY_VALUE == null) {
+                value = property.value();
+                signature = property.signature();
             } else {
-                value = property.getValue();
-                signature = property.getSignature();
+                value = ReflectionUtils.castedInvoke(property, OLD_PROPERTY_VALUE);
+                signature = ReflectionUtils.castedInvoke(property, OLD_PROPERTY_SIGNATURE);
             }
 
             //noinspection DataFlowIssue

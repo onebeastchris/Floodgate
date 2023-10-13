@@ -39,7 +39,6 @@ import org.geysermc.floodgate.api.event.skin.SkinApplyEvent.SkinData;
 import org.geysermc.floodgate.core.event.EventBus;
 import org.geysermc.floodgate.core.event.skin.SkinApplyEventImpl;
 import org.geysermc.floodgate.core.skin.SkinApplier;
-import org.geysermc.floodgate.core.skin.SkinDataImpl;
 import org.geysermc.floodgate.core.util.ReflectionUtils;
 import org.geysermc.floodgate.spigot.util.ClassNames;
 import org.geysermc.floodgate.spigot.util.SpigotVersionSpecificMethods;
@@ -84,12 +83,14 @@ public final class SpigotSkinApplier implements SkinApplier {
 
         PropertyMap properties = profile.getProperties();
 
-        SkinApplyEvent event = new SkinApplyEventImpl(floodgatePlayer, currentSkin, skinData);
-        event.setCancelled(!internal && floodgatePlayer.isLinked());
+        SkinData currentSkin = versionSpecificMethods.currentSkin(properties);
+
+        SkinApplyEvent event = new SkinApplyEventImpl(connection, currentSkin, skinData);
+        event.cancelled(connection.isLinked());
 
         eventBus.fire(event);
 
-        if (event.isCancelled()) {
+        if (event.cancelled()) {
             return;
         }
 
@@ -109,14 +110,7 @@ public final class SpigotSkinApplier implements SkinApplier {
         });
     }
 
-    private void replaceSkin(Player player, GameProfile oldProfile, SkinData skinData) {
-        Property skinProperty = new Property("textures", skinData.value(), skinData.signature());
-        GameProfile profile = versionSpecificMethods.createGameProfile(oldProfile, skinProperty);
-        Object entityHuman = ReflectionUtils.invoke(player, ClassNames.GET_ENTITY_HUMAN_METHOD);
-        ReflectionUtils.setValue(entityHuman, ClassNames.GAME_PROFILE_FIELD, profile);
-    }
-
-    private void replaceSkinOld(PropertyMap properties, SkinData skinData) {
+    private void replaceSkin(PropertyMap properties, SkinData skinData) {
         properties.removeAll("textures");
         Property property = new Property("textures", skinData.value(), skinData.signature());
         properties.put("textures", property);

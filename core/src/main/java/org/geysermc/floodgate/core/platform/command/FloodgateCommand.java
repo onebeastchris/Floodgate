@@ -25,11 +25,10 @@
 
 package org.geysermc.floodgate.core.platform.command;
 
-import cloud.commandframework.Command;
-import cloud.commandframework.CommandManager;
-import cloud.commandframework.context.CommandContext;
 import org.geysermc.floodgate.core.config.FloodgateConfig;
 import org.geysermc.floodgate.core.connection.audience.UserAudience;
+import org.incendo.cloud.Command;
+import org.incendo.cloud.CommandManager;
 
 /** The base class for every Floodgate command. */
 public interface FloodgateCommand {

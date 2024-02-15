@@ -4,7 +4,7 @@ dependencies {
     annotationProcessor(libs.micronaut.inject.java)
     compileOnlyApi(projects.isolation)
 
-    implementation(libs.cloud.bukkit)
+    implementation(libs.cloud.paper)
 
     compileOnlyApi(libs.paper.api)
 }

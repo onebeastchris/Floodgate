@@ -25,19 +25,17 @@
 
 package org.geysermc.floodgate.core.http.xbox;
 
-import static io.micronaut.http.HttpHeaders.ACCEPT;
-import static io.micronaut.http.HttpHeaders.USER_AGENT;
-
+import io.micronaut.http.HttpHeaders;
 import io.micronaut.http.annotation.Get;
 import io.micronaut.http.annotation.Header;
 import io.micronaut.http.client.annotation.Client;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.util.concurrent.CompletableFuture;
+import org.geysermc.floodgate.core.util.Constants;
 
-@Client("${http.baseUrl}/v2/xbox")
-@Header(name = USER_AGENT, value = "${http.userAgent}")
-@Header(name = ACCEPT, value = "application/json")
+@Client("${http.baseUrl.api}/v2/xbox")
+@Header(name = HttpHeaders.USER_AGENT, value = Constants.USER_AGENT)
 public interface XboxClient {
     @Get("/xuid/{gamertag}")
     CompletableFuture<GetXuidResult> xuidByGamertag(

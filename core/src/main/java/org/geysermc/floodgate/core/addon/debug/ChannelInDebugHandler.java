@@ -30,12 +30,15 @@ import io.netty.buffer.ByteBufUtil;
 import io.netty.channel.ChannelHandler.Sharable;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.SimpleChannelInboundHandler;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.geysermc.floodgate.core.logger.FloodgateLogger;
+import org.geysermc.floodgate.core.util.Constants;
 
 @Sharable
 public final class ChannelInDebugHandler extends SimpleChannelInboundHandler<ByteBuf> {
     private final String direction;
     private final FloodgateLogger logger;
+
     private final AtomicInteger packetCount;
 
     public ChannelInDebugHandler(
@@ -53,7 +56,7 @@ public final class ChannelInDebugHandler extends SimpleChannelInboundHandler<Byt
         try {
             int index = msg.readerIndex();
 
-            if (packetCount.getAndIncrement() < Utils.MAX_DEBUG_PACKET_COUNT) {
+            if (packetCount.getAndIncrement() < Constants.MAX_DEBUG_PACKET_COUNT) {
                 logger.info("{} {}:\n{}",
                         direction,
                         packetCount.get(),
@@ -65,8 +68,8 @@ public final class ChannelInDebugHandler extends SimpleChannelInboundHandler<Byt
             msg.readerIndex(index);
 
             ctx.fireChannelRead(msg.retain());
-        } catch (Exception e) {
-            e.printStackTrace();
+        } catch (Exception exception) {
+            logger.error("Error in ChannelInDebugHandler", exception);
         }
     }
 }

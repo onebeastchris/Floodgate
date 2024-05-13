@@ -33,15 +33,9 @@ import com.velocitypowered.api.proxy.ProxyServer;
 import io.micronaut.context.ApplicationContext;
 import io.micronaut.inject.qualifiers.Qualifiers;
 import java.nio.file.Path;
-import java.util.List;
-import org.geysermc.floodgate.module.CommandModule;
-import org.geysermc.floodgate.module.PluginMessageModule;
-import org.geysermc.floodgate.module.ProxyCommonModule;
-import org.geysermc.floodgate.module.VelocityAddonModule;
-import org.geysermc.floodgate.module.VelocityListenerModule;
-import org.geysermc.floodgate.module.VelocityPlatformModule;
-import org.geysermc.floodgate.util.ReflectionUtils;
-import org.geysermc.floodgate.util.Utils;
+import org.geysermc.floodgate.core.FloodgatePlatform;
+import org.geysermc.floodgate.isolation.library.LibraryManager;
+import org.slf4j.Logger;
 
 public class VelocityPlatform extends FloodgatePlatform {
     @Inject
@@ -50,7 +44,6 @@ public class VelocityPlatform extends FloodgatePlatform {
     @Inject
     public VelocityPlatform(LibraryManager manager) {
         super(manager);
-        ReflectionUtils.setPrefix("com.velocitypowered.proxy");
     }
 
     @Override

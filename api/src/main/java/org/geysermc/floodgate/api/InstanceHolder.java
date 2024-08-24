@@ -29,26 +29,20 @@ import java.util.UUID;
 import lombok.Getter;
 import org.geysermc.floodgate.api.event.FloodgateEventBus;
 import org.geysermc.floodgate.api.handshake.HandshakeHandlers;
-import org.geysermc.floodgate.api.inject.PlatformInjector;
 import org.geysermc.floodgate.api.link.PlayerLink;
-import org.geysermc.floodgate.api.packet.PacketHandlers;
 
 public final class InstanceHolder {
     @Getter private static FloodgateApi api;
     @Getter private static PlayerLink playerLink;
     @Getter private static FloodgateEventBus eventBus;
 
-    private static PlatformInjector injector;
-    private static PacketHandlers packetHandlers;
-    private static HandshakeHandlers handshakeHandlers;
+    @Getter private static HandshakeHandlers handshakeHandlers;
     private static UUID storedKey;
 
     public static boolean set(
             FloodgateApi floodgateApi,
             PlayerLink link,
             FloodgateEventBus floodgateEventBus,
-            PlatformInjector platformInjector,
-            PacketHandlers packetHandlers,
             HandshakeHandlers handshakeHandlers,
             UUID key
     ) {
@@ -63,8 +57,6 @@ public final class InstanceHolder {
         api = floodgateApi;
         playerLink = link;
         eventBus = floodgateEventBus;
-        injector = platformInjector;
-        InstanceHolder.packetHandlers = packetHandlers;
         InstanceHolder.handshakeHandlers = handshakeHandlers;
         return true;
     }

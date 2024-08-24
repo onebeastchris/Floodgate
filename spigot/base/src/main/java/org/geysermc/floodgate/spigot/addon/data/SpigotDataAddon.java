@@ -31,14 +31,14 @@ import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import jakarta.inject.Singleton;
 import org.geysermc.api.connection.Connection;
-import org.geysermc.floodgate.api.inject.InjectorAddon;
+import org.geysermc.floodgate.core.api.inject.InjectorAddon;
 import org.geysermc.floodgate.core.config.FloodgateConfig;
 import org.geysermc.floodgate.core.connection.DataSeeker;
 import org.geysermc.floodgate.core.connection.FloodgateDataHandler;
 import org.geysermc.floodgate.core.logger.FloodgateLogger;
 
 @Singleton
-public final class SpigotDataAddon implements InjectorAddon {
+public final class SpigotDataAddon implements InjectorAddon<Channel> {
     @Inject
     DataSeeker dataSeeker;
 

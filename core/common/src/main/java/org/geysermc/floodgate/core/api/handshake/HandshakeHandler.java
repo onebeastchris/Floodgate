@@ -23,34 +23,19 @@
  * @link https://github.com/GeyserMC/Floodgate
  */
 
-package org.geysermc.floodgate.api.handshake;
+package org.geysermc.floodgate.core.api.handshake;
 
 /**
  * @deprecated Handshake handlers will be removed with the launch of Floodgate 3.0. Please look at
  * <a href="https://github.com/GeyserMC/Floodgate/issues/536">#536</a> for additional context.
  */
 @Deprecated
-public interface HandshakeHandlers {
+@FunctionalInterface
+public interface HandshakeHandler {
     /**
-     * Register a custom handshake handler. This can be used to check and edit the player during the
-     * handshake handling.
+     * Method that will be called during the time that Floodgate handles the handshake.
      *
-     * @param handshakeHandler the handshake handler to register
-     * @return a random (unique) int to identify this handshake handler or -1 if null
+     * @param data the data usable during the handshake
      */
-    int addHandshakeHandler(HandshakeHandler handshakeHandler);
-
-    /**
-     * Removes a custom handshake handler by id.
-     *
-     * @param handshakeHandlerId the id of the handshake handler to remove
-     */
-    void removeHandshakeHandler(int handshakeHandlerId);
-
-    /**
-     * Remove a custom handshake handler by instance.
-     *
-     * @param handshakeHandler the instance to remove
-     */
-    void removeHandshakeHandler(Class<? extends HandshakeHandler> handshakeHandler);
+    void handle(HandshakeData data);
 }

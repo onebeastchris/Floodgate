@@ -276,13 +276,22 @@ public class ClassNames {
                     String.class, int.class, CLIENT_INTENT);
             requireNonNull(HANDSHAKE_PACKET_CONSTRUCTOR, "Handshake packet constructor");
 
-            HANDSHAKE_PORT = fieldFor(HANDSHAKE_PACKET, "port", "a");
-            requireNonNull(HANDSHAKE_PORT, "Handshake port");
-            makeAccessible(HANDSHAKE_PORT);
+            Field a = fieldFor(HANDSHAKE_PACKET, "STREAM_CODEC", "a");
+            requireNonNull(a, "Handshake \"a\" field (protocol version, or stream codec)");
 
-            HANDSHAKE_PROTOCOL = fieldFor(HANDSHAKE_PACKET, "protocolVersion", "c");
+            if (a.getType().isPrimitive()) { // 1.20.2 - 1.20.4: a is the protocol version (int)
+                HANDSHAKE_PROTOCOL = a;
+                HANDSHAKE_PORT = getField(HANDSHAKE_PACKET, "c");
+            } else { // 1.20.5: a is the stream_codec thing, so everything is shifted
+                HANDSHAKE_PROTOCOL = fieldFor(HANDSHAKE_PACKET, "protocolVersion", "b");
+                HANDSHAKE_PORT = fieldFor(HANDSHAKE_PACKET, "port", "d");
+            }
+
             requireNonNull(HANDSHAKE_PROTOCOL, "Handshake protocol");
             makeAccessible(HANDSHAKE_PROTOCOL);
+
+            requireNonNull(HANDSHAKE_PORT, "Handshake port");
+            makeAccessible(HANDSHAKE_PORT);
 
             HANDSHAKE_INTENTION = getFieldOfType(HANDSHAKE_PACKET, CLIENT_INTENT);
             requireNonNull(HANDSHAKE_INTENTION, "Handshake intention");

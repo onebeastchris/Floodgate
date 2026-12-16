@@ -27,11 +27,13 @@ import org.geysermc.floodgate.core.logger.FloodgateLogger;
 import org.geysermc.floodgate.core.util.Constants;
 import org.geysermc.floodgate.spigot.util.ClassNames;
 import org.geysermc.floodgate.spigot.util.ProxyUtils;
+import org.geysermc.floodgate.spigot.util.SpigotVersionSpecificMethods;
 
 public final class SpigotDataHandler extends CommonNettyDataHandler {
     private static final Property DEFAULT_TEXTURE_PROPERTY = new Property(
             "textures", Constants.DEFAULT_MINECRAFT_JAVA_SKIN_TEXTURE, Constants.DEFAULT_MINECRAFT_JAVA_SKIN_SIGNATURE);
 
+    private final SpigotVersionSpecificMethods versionSpecificMethods;
     private Object networkManager;
     private Connection connection;
     private boolean proxyData;
@@ -42,7 +44,8 @@ public final class SpigotDataHandler extends CommonNettyDataHandler {
             FloodgateConfig config,
             FloodgateLogger logger,
             AttributeKey<Connection> connectionAttribute,
-            AttributeKey<Component> kickMessageAttribute) {
+            AttributeKey<Component> kickMessageAttribute,
+            SpigotVersionSpecificMethods versionSpecificMethods) {
         super(
                 dataSeeker,
                 handshakeHandler,
@@ -51,6 +54,7 @@ public final class SpigotDataHandler extends CommonNettyDataHandler {
                 connectionAttribute,
                 kickMessageAttribute,
                 new PacketBlocker());
+        this.versionSpecificMethods = versionSpecificMethods;
     }
 
     @Override
@@ -173,14 +177,13 @@ public final class SpigotDataHandler extends CommonNettyDataHandler {
                 }
             }
 
-            GameProfile gameProfile = new GameProfile(connection.javaUuid(), connection.javaUsername());
-
-            if (!connection.isLinked()) {
-                // Otherwise game server will try to fetch the skin from Mojang.
-                // No need to worry that this overrides proxy data, because those won't reach this
-                // method / are already removed (in the case of username validation)
-                gameProfile.getProperties().put("textures", DEFAULT_TEXTURE_PROPERTY);
-            }
+            // Apply a default texture even for linked players (where we'd have to look up the skin ourselves)
+            // because it's a blocking operation. We'll just override the skin later.
+            // Otherwise the game server will try to fetch the skin from Mojang.
+            // No need to worry that this overrides proxy data, because those won't reach this
+            // method / are already removed (in the case of username validation)
+            GameProfile gameProfile = versionSpecificMethods.createGameProfile(
+                    connection.javaUuid(), connection.javaUsername(), DEFAULT_TEXTURE_PROPERTY);
 
             // we have to fake the offline player (login) cycle
 

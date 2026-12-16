@@ -25,23 +25,27 @@
 
 package org.geysermc.floodgate.core.pluginmessage;
 
-import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import org.checkerframework.checker.nullness.qual.Nullable;
+import org.geysermc.floodgate.core.connection.FloodgateConnection;
 
 public interface PluginMessageChannel {
 
     String getIdentifier();
 
+    /**
+     * @param source the Floodgate player that sent the message, or null when the identity isn't
+     *               {@link Identity#PLAYER}
+     */
     Result handleProxyCall(
             byte[] data,
-            UUID sourceUuid,
-            String sourceUsername,
+            @Nullable FloodgateConnection source,
             Identity sourceIdentity
     );
 
-    Result handleServerCall(byte[] data, UUID playerUuid, String playerUsername);
+    Result handleServerCall(byte[] data, FloodgateConnection source);
 
     @Getter
     @RequiredArgsConstructor(access = AccessLevel.PRIVATE)

@@ -49,18 +49,18 @@ public final class SpigotSkinApplier implements SkinApplier {
     @Inject EventBus eventBus;
 
     @Override
-    public void applySkin(@NonNull Connection connection, @NonNull SkinData skinData) {
-        applySkin0(connection, skinData, true);
+    public void applySkin(@NonNull Connection connection, @NonNull SkinData skinData, boolean internal) {
+        applySkin0(connection, skinData, internal, true);
     }
 
-    private void applySkin0(Connection connection, SkinData skinData, boolean firstTry) {
+    private void applySkin0(Connection connection, SkinData skinData, boolean internal, boolean firstTry) {
         Player player = Bukkit.getPlayer(connection.javaUuid());
 
         // player is probably not logged in yet
         if (player == null) {
             if (firstTry) {
                 versionSpecificMethods.schedule(
-                        () -> applySkin0(connection, skinData, false),
+                        () -> applySkin0(connection, skinData, internal, false),
                         10 * 20
                 );
             }
@@ -73,12 +73,10 @@ public final class SpigotSkinApplier implements SkinApplier {
             throw new IllegalStateException("The GameProfile cannot be null! " + player.getName());
         }
 
-        PropertyMap properties = profile.getProperties();
-
-        SkinData currentSkin = versionSpecificMethods.currentSkin(properties);
+        SkinData currentSkin = versionSpecificMethods.currentSkin(profile);
 
         SkinApplyEvent event = new SkinApplyEventImpl(connection, currentSkin, skinData);
-        event.cancelled(connection.isLinked());
+        event.cancelled(!internal && connection.isLinked());
 
         eventBus.fire(event);
 
@@ -86,7 +84,12 @@ public final class SpigotSkinApplier implements SkinApplier {
             return;
         }
 
-        replaceSkin(properties, event.newSkin());
+        if (ClassNames.GAME_PROFILE_FIELD != null) {
+            replaceSkin(player, profile, event.newSkin());
+        } else {
+            // We're on a version with mutable GameProfiles
+            replaceSkinOld(profile.getProperties(), event.newSkin());
+        }
 
         versionSpecificMethods.maybeSchedule(() -> {
             for (Player p : Bukkit.getOnlinePlayers()) {
@@ -97,7 +100,14 @@ public final class SpigotSkinApplier implements SkinApplier {
         });
     }
 
-    private void replaceSkin(PropertyMap properties, SkinData skinData) {
+    private void replaceSkin(Player player, GameProfile oldProfile, SkinData skinData) {
+        Property skinProperty = new Property("textures", skinData.value(), skinData.signature());
+        GameProfile profile = versionSpecificMethods.createGameProfile(oldProfile, skinProperty);
+        Object entityHuman = ReflectionUtils.invoke(player, ClassNames.GET_ENTITY_HUMAN_METHOD);
+        ReflectionUtils.setValue(entityHuman, ClassNames.GAME_PROFILE_FIELD, profile);
+    }
+
+    private void replaceSkinOld(PropertyMap properties, SkinData skinData) {
         properties.removeAll("textures");
         Property property = new Property("textures", skinData.value(), skinData.signature());
         properties.put("textures", property);

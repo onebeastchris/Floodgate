@@ -201,10 +201,19 @@ public class ClassNames {
             Class<?> packetListenerClass = classFor("net.minecraft.network", "PacketListener");
             PACKET_LISTENER = getFieldOfType(networkManager, packetListenerClass);
         } else {
-            // We get the field by name on 1.20.2+ as there are now multiple fields of this type in network manager
+            // We get the field by name on 1.20.2+ as there are now multiple fields of this type in network manager.
+            // We need the second one, the packetListener. Not disconnectListener
 
             // PacketListener packetListener of NetworkManager
-            PACKET_LISTENER = fieldFor(networkManager, "packetListener", "q");
+            Field packetListener = fieldFor(networkManager, "packetListener", "q");
+
+            if (Boolean.TYPE.equals(packetListener.getType())) {
+                // We're on Spigot between 1.20.2 and 26.1 (obfuscated names are dropped after).
+                // In the last version of obfuscated field names of Spigot (1.21.11), the name changed :/
+                packetListener = getField(networkManager, "n");
+            }
+
+            PACKET_LISTENER = packetListener;
             makeAccessible(PACKET_LISTENER);
         }
         requireNonNull(PACKET_LISTENER, "Packet listener");

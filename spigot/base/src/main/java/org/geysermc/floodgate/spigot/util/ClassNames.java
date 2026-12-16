@@ -62,7 +62,9 @@ public class ClassNames {
     public static final Class<?> LOGIN_LISTENER;
     @Nullable public static final Class<?> CLIENT_INTENT;
 
-    public static final Constructor<OfflinePlayer> CRAFT_OFFLINE_PLAYER_CONSTRUCTOR;
+    @Nullable public static final Constructor<OfflinePlayer> CRAFT_OFFLINE_PLAYER_CONSTRUCTOR;
+    @Nullable public static final Constructor<OfflinePlayer> CRAFT_NEW_OFFLINE_PLAYER_CONSTRUCTOR;
+    @Nullable public static final Constructor<?> NAME_AND_ID_CONSTRUCTOR;
     @Nullable public static final Constructor<?> LOGIN_HANDLER_CONSTRUCTOR;
     @Nullable public static final Constructor<?> HANDSHAKE_PACKET_CONSTRUCTOR;
 
@@ -79,6 +81,10 @@ public class ClassNames {
     @Nullable public static final BooleanSupplier PAPER_VELOCITY_SUPPORT;
 
     public static final Method GET_PROFILE_METHOD;
+
+    @Nullable public static final Method GET_ENTITY_HUMAN_METHOD;
+    @Nullable public static final Field GAME_PROFILE_FIELD;
+
     public static final Method LOGIN_DISCONNECT;
     public static final Method NETWORK_EXCEPTION_CAUGHT;
     @Nullable public static final Method INIT_UUID;
@@ -101,6 +107,17 @@ public class ClassNames {
         GET_PROFILE_METHOD = getMethod(craftPlayerClass, "getProfile");
         requireNonNull(GET_PROFILE_METHOD, "Get profile method");
 
+        GET_ENTITY_HUMAN_METHOD = getMethod(craftPlayerClass, "getHandle");
+        Class<?> entityHumanClass = getClassSilently("net.minecraft.world.entity.player.EntityHuman");
+        if (entityHumanClass == null) {
+            entityHumanClass = getClassSilently("net.minecraft.world.entity.player.Player");
+        }
+        if (entityHumanClass != null) {
+            // Spigot obfuscates field name
+            GAME_PROFILE_FIELD = getFieldOfType(entityHumanClass, GameProfile.class);
+        } else {
+            GAME_PROFILE_FIELD = null;
+        }
 
         // SpigotInjector
         MINECRAFT_SERVER = classFor("net.minecraft.server", "MinecraftServer");
@@ -115,6 +132,18 @@ public class ClassNames {
 
         CRAFT_OFFLINE_PLAYER_CONSTRUCTOR = getConstructor(
                 craftOfflinePlayerClass, true, craftServerClass, GameProfile.class);
+
+        if (CRAFT_OFFLINE_PLAYER_CONSTRUCTOR == null) { // Changed in 1.21.9
+            Class<?> nameAndIdClass = getClassSilently("net.minecraft.server.players.NameAndId");
+
+            CRAFT_NEW_OFFLINE_PLAYER_CONSTRUCTOR = getConstructor(
+                    craftOfflinePlayerClass, true, craftServerClass, nameAndIdClass);
+
+            NAME_AND_ID_CONSTRUCTOR = getConstructor(nameAndIdClass, true, GameProfile.class);
+        } else {
+            CRAFT_NEW_OFFLINE_PLAYER_CONSTRUCTOR = null;
+            NAME_AND_ID_CONSTRUCTOR = null;
+        }
 
         // SpigotDataHandler
         Class<?> networkManager =

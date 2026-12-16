@@ -28,6 +28,7 @@ package org.geysermc.floodgate.bungee.util;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import java.util.Collection;
+import java.util.Locale;
 import java.util.UUID;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.bungeecord.BungeeComponentSerializer;
@@ -71,7 +72,9 @@ public final class BungeeCommandUtil extends CommandUtil {
         ProxiedPlayer player = (ProxiedPlayer) source;
         UUID uuid = player.getUniqueId();
         String username = player.getName();
-        String locale = Utils.getLocale(player.getLocale());
+        // Is null during the PostLoginEvent, which can cause https://github.com/GeyserMC/Floodgate/issues/510
+        Locale playerLocale = player.getLocale();
+        String locale = Utils.getLocale(playerLocale != null ? playerLocale : Locale.getDefault());
 
         return new PlayerAudience(uuid, username, locale, source, this, true);
     }

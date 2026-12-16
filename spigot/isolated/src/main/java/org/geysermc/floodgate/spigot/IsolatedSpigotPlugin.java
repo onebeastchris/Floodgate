@@ -26,7 +26,6 @@
 package org.geysermc.floodgate.spigot;
 
 import java.util.List;
-import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.geysermc.floodgate.isolation.loader.PlatformHolder;
 import org.geysermc.floodgate.isolation.loader.PlatformLoader;
@@ -48,12 +47,7 @@ public final class IsolatedSpigotPlugin extends JavaPlugin {
     @Override
     public void onEnable() {
         holder.load();
-        try {
-            holder.enable();
-        } catch (Exception exception) {
-            Bukkit.getPluginManager().disablePlugin(this);
-            throw exception;
-        }
+        holder.enable();
     }
 
     @Override

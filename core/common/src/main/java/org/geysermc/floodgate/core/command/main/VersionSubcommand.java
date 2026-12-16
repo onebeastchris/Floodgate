@@ -28,6 +28,7 @@ package org.geysermc.floodgate.core.command.main;
 import static org.geysermc.floodgate.core.platform.command.Placeholder.literal;
 
 import jakarta.inject.Inject;
+import jakarta.inject.Named;
 import jakarta.inject.Singleton;
 import org.geysermc.floodgate.core.command.CommonCommandMessage;
 import org.geysermc.floodgate.core.command.util.Permission;
@@ -46,6 +47,10 @@ public class VersionSubcommand extends FloodgateSubCommand {
     @Inject DownloadClient downloadClient;
     @Inject FloodgateLogger logger;
 
+    @Inject
+    @Named("implementationName")
+    String implementationName;
+
     VersionSubcommand() {
         super(
                 MainCommand.class,
@@ -63,9 +68,19 @@ public class VersionSubcommand extends FloodgateSubCommand {
                 literal("version", DynamicConstants.FULL_VERSION),
                 literal("branch", DynamicConstants.GIT_BRANCH));
 
+        //noinspection ConstantValue
+        if (!Constants.GIT_MAIN_BRANCH.equals(DynamicConstants.GIT_BRANCH)) {
+            //todo add a translation for this message
+            sender.sendRaw(
+                    "Detected that you aren't on the <branch> branch, so we can't fetch the latest version.",
+                    MessageType.INFO,
+                    literal("branch", Constants.GIT_MAIN_BRANCH));
+            return;
+        }
+
         sender.sendMessage(Message.VERSION_FETCH_INFO);
 
-        downloadClient.latestBuildFor("floodgate").whenComplete((result, error) -> {
+        downloadClient.latestBuildFor(Constants.PROJECT_NAME).whenComplete((result, error) -> {
             if (error != null) {
                 sender.sendMessage(Message.VERSION_FETCH_ERROR);
                 logger.error("An error occurred while fetching latest version", error);
@@ -83,7 +98,7 @@ public class VersionSubcommand extends FloodgateSubCommand {
                 sender.sendMessage(
                         Message.VERSION_OUTDATED,
                         literal("count", buildNumber - DynamicConstants.BUILD_NUMBER),
-                        literal("url", Constants.LATEST_DOWNLOAD_URL));
+                        literal("url", String.format(Constants.LATEST_DOWNLOAD_URL, implementationName)));
                 return;
             }
             if (buildNumber == DynamicConstants.BUILD_NUMBER) {

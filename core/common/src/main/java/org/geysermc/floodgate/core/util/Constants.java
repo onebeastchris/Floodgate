@@ -18,8 +18,10 @@ public final class Constants {
     public static final String USER_AGENT = "GeyserMC/Floodgate";
     private static final String API_BASE_URL = "s://api.geysermc.org";
 
+    public static final String GIT_MAIN_BRANCH = "master";
+    public static final String PROJECT_NAME = "floodgate";
     public static final String LINK_INFO_URL = "https://link.geysermc.org/";
-    public static final String LATEST_DOWNLOAD_URL = "https://geysermc.org/download";
+    public static final String LATEST_DOWNLOAD_URL = "https://geysermc.org/download#%s";
 
     public static final String UNSUPPORTED_DATA_VERSION = "Received an unsupported Floodgate data version."
             + " This Floodgate version is made for data version %s, received %s."

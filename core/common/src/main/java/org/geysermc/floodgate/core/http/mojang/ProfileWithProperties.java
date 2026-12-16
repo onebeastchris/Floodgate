@@ -12,8 +12,11 @@ import org.checkerframework.checker.nullness.qual.Nullable;
 @Json
 public record ProfileWithProperties(String id, String name, List<ProfileProperty> properties) {
     public @Nullable ProfileProperty texture() {
+        if (properties == null) {
+            return null;
+        }
         for (ProfileProperty property : properties) {
-            if (property.name().equals("texture")) {
+            if (property.name().equals("textures") && property.signature() != null) {
                 return property;
             }
         }

@@ -7,6 +7,7 @@ package org.geysermc.floodgate.bungee.listener;
 
 import static java.util.Objects.requireNonNull;
 
+import io.micronaut.context.BeanProvider;
 import io.netty.util.AttributeKey;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
@@ -28,7 +29,10 @@ import org.geysermc.api.connection.Connection;
 import org.geysermc.floodgate.bungee.player.BungeeConnectionManager;
 import org.geysermc.floodgate.core.api.SimpleFloodgateApi;
 import org.geysermc.floodgate.core.config.ProxyFloodgateConfig;
+import org.geysermc.floodgate.core.connection.FloodgateConnection;
 import org.geysermc.floodgate.core.listener.McListener;
+import org.geysermc.floodgate.core.pluginmessage.PluginMessageManager;
+import org.geysermc.floodgate.core.pluginmessage.channel.FormChannel;
 import org.geysermc.floodgate.core.skin.SkinApplier;
 import org.geysermc.floodgate.core.skin.SkinDataImpl;
 import org.geysermc.floodgate.core.util.Constants;
@@ -65,6 +69,9 @@ public final class BungeeListener implements Listener, McListener {
 
     @Inject
     MojangUtils mojangUtils;
+
+    @Inject
+    BeanProvider<PluginMessageManager> pluginMessageManager;
 
     @Inject
     @Named("kickMessageAttribute")
@@ -140,6 +147,11 @@ public final class BungeeListener implements Listener, McListener {
 
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onPlayerDisconnect(PlayerDisconnectEvent event) {
+        var connection = connectionManager.connectionByPlatformIdentifier(event.getPlayer());
+        if (connection != null) {
+            pluginMessageManager.get().getChannel(FormChannel.class).disconnect((FloodgateConnection) connection);
+        }
+
         connectionManager.removeConnection(event.getPlayer());
     }
 }

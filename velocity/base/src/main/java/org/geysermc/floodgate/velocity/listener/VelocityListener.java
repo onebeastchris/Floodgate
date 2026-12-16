@@ -15,6 +15,7 @@ import com.velocitypowered.api.event.connection.PreLoginEvent.PreLoginComponentR
 import com.velocitypowered.api.event.player.GameProfileRequestEvent;
 import com.velocitypowered.api.util.GameProfile;
 import com.velocitypowered.api.util.GameProfile.Property;
+import io.micronaut.context.BeanProvider;
 import io.netty.channel.Channel;
 import io.netty.util.AttributeKey;
 import jakarta.inject.Inject;
@@ -24,8 +25,11 @@ import java.util.List;
 import net.kyori.adventure.text.Component;
 import org.geysermc.api.connection.Connection;
 import org.geysermc.floodgate.core.api.SimpleFloodgateApi;
+import org.geysermc.floodgate.core.connection.FloodgateConnection;
 import org.geysermc.floodgate.core.listener.McListener;
 import org.geysermc.floodgate.core.logger.FloodgateLogger;
+import org.geysermc.floodgate.core.pluginmessage.PluginMessageManager;
+import org.geysermc.floodgate.core.pluginmessage.channel.FormChannel;
 import org.geysermc.floodgate.core.util.Constants;
 import org.geysermc.floodgate.core.util.LanguageManager;
 import org.geysermc.floodgate.core.util.MojangUtils;
@@ -50,6 +54,9 @@ public final class VelocityListener implements McListener {
 
     @Inject
     MojangUtils mojangUtils;
+
+    @Inject
+    BeanProvider<PluginMessageManager> pluginMessageManager;
 
     @Inject
     @Named("connectionAttribute")
@@ -126,6 +133,11 @@ public final class VelocityListener implements McListener {
 
     @Subscribe(order = PostOrder.LAST)
     public void onDisconnect(DisconnectEvent event) {
-        connectionManager.removeConnection(event.getPlayer().getUniqueId());
+        var connection = connectionManager.connectionByPlatformIdentifier(event.getPlayer());
+        if (connection != null) {
+            pluginMessageManager.get().getChannel(FormChannel.class).disconnect((FloodgateConnection) connection);
+        }
+
+        connectionManager.removeConnection(event.getPlayer());
     }
 }

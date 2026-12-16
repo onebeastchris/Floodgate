@@ -41,6 +41,7 @@ import org.geysermc.floodgate.api.InstanceHolder;
 import org.geysermc.floodgate.api.link.PlayerLink;
 import org.geysermc.floodgate.core.config.FloodgateConfig;
 import org.geysermc.floodgate.core.connection.ConnectionManager;
+import org.geysermc.floodgate.core.connection.FloodgateConnection;
 import org.geysermc.floodgate.core.http.xbox.XboxClient;
 import org.geysermc.floodgate.core.logger.FloodgateLogger;
 import org.geysermc.floodgate.core.pluginmessage.PluginMessageManager;
@@ -91,7 +92,13 @@ public class SimpleFloodgateApi implements GeyserApiBase {
 
     @Override
     public boolean sendForm(@NonNull UUID uuid, @NonNull Form form) {
-        return pluginMessageManager.get().getChannel(FormChannel.class).sendForm(uuid, form);
+        var connection = (FloodgateConnection) connectionByUuid(uuid);
+        // Before this check was added, we used to just send the form to the user no matter if they
+        // were a Floodgate player or not. Keep this behaviour for compatibility.
+        if (connection == null) {
+            return true;
+        }
+        return pluginMessageManager.get().getChannel(FormChannel.class).sendForm(connection, form);
     }
 
     @Override
@@ -100,7 +107,13 @@ public class SimpleFloodgateApi implements GeyserApiBase {
     }
 
     public boolean closeForm(@NonNull UUID uuid) {
-        return pluginMessageManager.get().getChannel(FormChannel.class).closeForm(uuid);
+        var connection = (FloodgateConnection) connectionByUuid(uuid);
+        // Before this check was added, we used to just send the form to the user no matter if they
+        // were a Floodgate player or not. Keep this behaviour for compatibility.
+        if (connection == null) {
+            return true;
+        }
+        return pluginMessageManager.get().getChannel(FormChannel.class).closeForm(connection);
     }
 
     @Override

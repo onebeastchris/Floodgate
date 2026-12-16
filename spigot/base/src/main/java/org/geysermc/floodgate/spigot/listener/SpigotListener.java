@@ -25,6 +25,7 @@
 
 package org.geysermc.floodgate.spigot.listener;
 
+import io.micronaut.context.BeanProvider;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import org.bukkit.event.EventHandler;
@@ -35,8 +36,11 @@ import org.bukkit.event.player.PlayerLoginEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.geysermc.floodgate.core.api.SimpleFloodgateApi;
 import org.geysermc.floodgate.core.connection.ConnectionManager;
+import org.geysermc.floodgate.core.connection.FloodgateConnection;
 import org.geysermc.floodgate.core.listener.McListener;
 import org.geysermc.floodgate.core.logger.FloodgateLogger;
+import org.geysermc.floodgate.core.pluginmessage.PluginMessageManager;
+import org.geysermc.floodgate.core.pluginmessage.channel.FormChannel;
 import org.geysermc.floodgate.core.skin.SkinApplier;
 import org.geysermc.floodgate.core.util.LanguageManager;
 import org.geysermc.floodgate.core.util.MojangUtils;
@@ -49,6 +53,7 @@ public final class SpigotListener implements Listener, McListener {
     @Inject FloodgateLogger logger;
     @Inject MojangUtils mojangUtils;
     @Inject SkinApplier skinApplier;
+    @Inject BeanProvider<PluginMessageManager> pluginMessageManager;
 
     @EventHandler(priority = EventPriority.LOWEST)
     public void onPlayerLogin(PlayerLoginEvent event) {
@@ -81,6 +86,11 @@ public final class SpigotListener implements Listener, McListener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onPlayerQuit(PlayerQuitEvent event) {
+        var connection = connectionManager.connectionByPlatformIdentifier(event.getPlayer());
+        if (connection != null) {
+            pluginMessageManager.get().getChannel(FormChannel.class).disconnect((FloodgateConnection) connection);
+        }
+
         connectionManager.removeConnection(event.getPlayer());
     }
 }

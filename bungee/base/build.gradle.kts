@@ -20,5 +20,6 @@ relocate("io.leangen.geantyref") // used in cloud
 relocate("org.yaml.snakeyaml")
 
 // these dependencies are already present on the platform
-provided(libs.bungee)
+provided(libs.bungee.proxy, includeTransitiveDeps = false)
+provided(libs.bungee.api)
 provided(libs.gson)

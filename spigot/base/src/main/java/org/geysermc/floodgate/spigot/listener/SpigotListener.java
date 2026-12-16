@@ -30,13 +30,16 @@ import jakarta.inject.Singleton;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerLoginEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.geysermc.floodgate.core.api.SimpleFloodgateApi;
 import org.geysermc.floodgate.core.connection.ConnectionManager;
 import org.geysermc.floodgate.core.listener.McListener;
 import org.geysermc.floodgate.core.logger.FloodgateLogger;
+import org.geysermc.floodgate.core.skin.SkinApplier;
 import org.geysermc.floodgate.core.util.LanguageManager;
+import org.geysermc.floodgate.core.util.MojangUtils;
 
 @Singleton
 public final class SpigotListener implements Listener, McListener {
@@ -44,6 +47,8 @@ public final class SpigotListener implements Listener, McListener {
     @Inject SimpleFloodgateApi api;
     @Inject LanguageManager languageManager;
     @Inject FloodgateLogger logger;
+    @Inject MojangUtils mojangUtils;
+    @Inject SkinApplier skinApplier;
 
     @EventHandler(priority = EventPriority.LOWEST)
     public void onPlayerLogin(PlayerLoginEvent event) {
@@ -56,6 +61,22 @@ public final class SpigotListener implements Listener, McListener {
 
         languageManager.loadLocale(connection.languageCode());
         connectionManager.addAcceptedConnection(connection);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onPlayerJoin(PlayerJoinEvent event) {
+        var connection = connectionManager.connectionByPlatformIdentifier(event.getPlayer());
+        if (connection == null) {
+            return;
+        }
+
+        // Floodgate players are seen as offline mode players, meaning we have to look up
+        // the linked player's textures ourselves. A default skin was applied during login
+        if (connection.isLinked()) {
+            mojangUtils.skinFor(connection.javaUuid()).thenAccept(skin -> {
+                skinApplier.applySkin(connection, skin, true);
+            });
+        }
     }
 
     @EventHandler(priority = EventPriority.MONITOR)

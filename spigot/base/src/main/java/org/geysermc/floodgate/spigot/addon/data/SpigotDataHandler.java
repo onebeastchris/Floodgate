@@ -177,15 +177,13 @@ public final class SpigotDataHandler extends CommonNettyDataHandler {
                 }
             }
 
-            Property texturesProperty = null;
-            if (!connection.isLinked()) {
-                // Otherwise game server will try to fetch the skin from Mojang.
-                // No need to worry that this overrides proxy data, because those won't reach this
-                // method / are already removed (in the case of username validation)
-                texturesProperty = DEFAULT_TEXTURE_PROPERTY;
-            }
+            // Apply a default texture even for linked players (where we'd have to look up the skin ourselves)
+            // because it's a blocking operation. We'll just override the skin later.
+            // Otherwise the game server will try to fetch the skin from Mojang.
+            // No need to worry that this overrides proxy data, because those won't reach this
+            // method / are already removed (in the case of username validation)
             GameProfile gameProfile = versionSpecificMethods.createGameProfile(
-                    connection.javaUuid(), connection.javaUsername(), texturesProperty);
+                    connection.javaUuid(), connection.javaUsername(), DEFAULT_TEXTURE_PROPERTY);
 
             // we have to fake the offline player (login) cycle
 

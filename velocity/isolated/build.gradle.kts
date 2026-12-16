@@ -2,6 +2,13 @@ plugins {
     id("floodgate.base-conventions")
 }
 
+indra {
+    javaVersions {
+        // Velocity 3.5 and later require Java 21
+        target(21)
+    }
+}
+
 dependencies {
     api(projects.isolation)
     compileOnlyApi(libs.velocity.api)

@@ -3,6 +3,13 @@ plugins {
     id("floodgate.shadow-conventions")
 }
 
+indra {
+    javaVersions {
+        // Velocity 3.5 and later require Java 21
+        target(21)
+    }
+}
+
 dependencies {
     api(projects.coreNetty4)
     annotationProcessor(projects.coreNetty4)

@@ -16,8 +16,9 @@ dependencies {
 relocate("net.kyori")
 relocate("org.incendo.cloud")
 relocate("io.leangen.geantyref") // used in cloud
+// since 1.20 BungeeCord ships a SnakeYAML version that may not match ours
+relocate("org.yaml.snakeyaml")
 
 // these dependencies are already present on the platform
 provided(libs.bungee)
 provided(libs.gson)
-provided(libs.snakeyaml)

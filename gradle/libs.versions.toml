@@ -25,7 +25,7 @@ avaje-jsonb = "2.1"
 expiringmap = "0.5.11"
 
 # bungee
-bungee = "1.20-R0.3-SNAPSHOT"
+bungee = "1.21-R0.1-SNAPSHOT"
 
 # spigot
 paper = "1.20.2-R0.1-SNAPSHOT"

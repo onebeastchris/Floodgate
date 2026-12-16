@@ -46,6 +46,7 @@ import org.geysermc.floodgate.core.config.FloodgateConfig.MetricsConfig;
 import org.geysermc.floodgate.core.event.lifecycle.ShutdownEvent;
 import org.geysermc.floodgate.core.logger.FloodgateLogger;
 import org.geysermc.floodgate.core.platform.util.PlatformUtils;
+import org.geysermc.floodgate.core.platform.util.PlatformUtils.AuthType;
 
 @Singleton
 public final class Metrics {
@@ -103,6 +104,15 @@ public final class Metrics {
 
         metricsBase.addCustomChart(
                 new SimplePie("floodgate_version", () -> DynamicConstants.FULL_VERSION)
+        );
+
+        metricsBase.addCustomChart(
+                new SimplePie("using-backend-server-linking", () -> {
+                    if (platformUtils.authType() == AuthType.PROXIED) {
+                        return String.valueOf(config.playerLink().enableOwnLinking());
+                    }
+                    return "false";
+                })
         );
 
         metricsBase.addCustomChart(

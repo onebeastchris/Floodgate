@@ -27,6 +27,7 @@ import net.kyori.indra.git.IndraGitExtension
 import org.gradle.api.Project
 import org.gradle.api.artifacts.MinimalExternalModuleDependency
 import org.gradle.api.provider.Provider
+import org.gradle.kotlin.dsl.add
 import org.gradle.kotlin.dsl.the
 
 fun Project.fullVersion(): String {
@@ -66,15 +67,17 @@ fun Project.providedDependency(dependency: MinimalExternalModuleDependency) {
 fun Project.providedDependency(provider: Provider<MinimalExternalModuleDependency>) =
     providedDependency(provider.get())
 
-fun Project.provided(dependency: MinimalExternalModuleDependency) {
+fun Project.provided(dependency: MinimalExternalModuleDependency, includeTransitiveDeps: Boolean = true) {
     providedDependency(dependency)
     dependencies.add("compileOnlyApi",
         "${dependency.group}:${dependency.name}:${dependency.versionConstraint.requiredVersion}"
-    )
+    ) {
+        isTransitive = includeTransitiveDeps
+    }
 }
 
-fun Project.provided(provider: Provider<MinimalExternalModuleDependency>) =
-    provided(provider.get())
+fun Project.provided(provider: Provider<MinimalExternalModuleDependency>, includeTransitiveDeps: Boolean = true) =
+    provided(provider.get(), includeTransitiveDeps)
 
 fun Project.relocate(pattern: String) =
     relocatedPackages.getOrPut(project.name) { mutableSetOf() }

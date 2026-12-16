@@ -25,7 +25,6 @@
 
 package org.geysermc.floodgate.spigot.util;
 
-import org.geysermc.floodgate.core.util.ReflectionUtils;
 
 public final class ProxyUtils {
 
@@ -34,7 +33,7 @@ public final class ProxyUtils {
     }
 
     private static boolean isBungeeData() {
-        return ReflectionUtils.castedStaticBooleanValue(ClassNames.BUNGEE);
+        return ClassNames.BUNGEE_SUPPORT.getAsBoolean();
     }
 
     private static boolean isVelocitySupport() {

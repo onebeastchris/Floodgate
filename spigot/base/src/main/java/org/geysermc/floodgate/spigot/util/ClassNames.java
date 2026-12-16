@@ -93,7 +93,7 @@ public class ClassNames {
     @Nullable public static final Method CALL_PLAYER_PRE_LOGIN_EVENTS;
     @Nullable public static final Method START_CLIENT_VERIFICATION;
 
-    public static final Field BUNGEE;
+    public static final BooleanSupplier BUNGEE_SUPPORT;
 
     public static final boolean IS_FOLIA;
     public static final boolean IS_PRE_1_20_2;
@@ -221,7 +221,14 @@ public class ClassNames {
         if (IS_POST_LOGIN_HANDLER) {
             makeAccessible(CALL_PLAYER_PRE_LOGIN_EVENTS);
 
-            START_CLIENT_VERIFICATION = methodFor(LOGIN_LISTENER, "startClientVerification", "b", GameProfile.class);
+            Method startClientVerification =
+                    getMethod(LOGIN_LISTENER, "startOfflineClientVerification", GameProfile.class);
+            if (startClientVerification == null) {
+                // Renamed to startOfflineClientVerification in 26.4
+                startClientVerification =
+                        methodFor(LOGIN_LISTENER, "startClientVerification", "b", GameProfile.class);
+            }
+            START_CLIENT_VERIFICATION = startClientVerification;
             requireNonNull(START_CLIENT_VERIFICATION, "startClientVerification");
             makeAccessible(START_CLIENT_VERIFICATION);
 
@@ -258,29 +265,54 @@ public class ClassNames {
         }
 
         // ProxyUtils
-        Class<?> spigotConfig = ReflectionUtils.getClass("org.spigotmc.SpigotConfig");
-        requireNonNull(spigotConfig, "Spigot config");
-
-        BUNGEE = getField(spigotConfig, "bungee");
-        requireNonNull(BUNGEE, "Bungee field");
+        Class<?> spigotConfig = getClassSilently("org.spigotmc.SpigotConfig");
 
         Class<?> paperConfigNew = getClassSilently(
                 "io.papermc.paper.configuration.GlobalConfiguration");
+        Method paperConfigGet = null;
+        Field paperConfigProxies = null;
+        if (paperConfigNew != null) {
+            paperConfigGet = requireNonNull(getMethod(paperConfigNew, "get"),
+                    "GlobalConfiguration get");
+            paperConfigProxies = requireNonNull(getField(paperConfigNew, "proxies"),
+                    "Proxies field");
+        }
+
+        if (spigotConfig != null) {
+            Field bungee = requireNonNull(getField(spigotConfig, "bungee"), "Bungee field");
+            BUNGEE_SUPPORT = () -> castedStaticBooleanValue(bungee);
+        } else {
+            // 26.4 dropped the Spigot config, BungeeCord support moved to Paper's proxies config
+            requireNonNull(paperConfigNew, "Spigot config");
+            Method configGet = paperConfigGet;
+            Field configProxies = paperConfigProxies;
+            Field paperConfigBungee = requireNonNull(
+                    getField(configProxies.getType(), "bungeeCord"),
+                    "bungeeCord field");
+            Field paperBungeeEnabled = requireNonNull(
+                    getField(paperConfigBungee.getType(), "enabled"),
+                    "BungeeCord enabled field");
+            BUNGEE_SUPPORT = () -> {
+                Object paperConfigInstance = invoke(null, configGet);
+                Object proxiesInstance = getValue(paperConfigInstance, configProxies);
+                Object bungeeInstance = getValue(proxiesInstance, paperConfigBungee);
+                return getBooleanValue(bungeeInstance, paperBungeeEnabled);
+            };
+        }
+
         if (paperConfigNew != null) {
             // 1.19 and later
-            Method paperConfigGet = requireNonNull(getMethod(paperConfigNew, "get"),
-                    "GlobalConfiguration get");
-            Field paperConfigProxies = requireNonNull(getField(paperConfigNew, "proxies"),
-                    "Proxies field");
+            Method configGet = paperConfigGet;
+            Field configProxies = paperConfigProxies;
             Field paperConfigVelocity = requireNonNull(
-                    getField(paperConfigProxies.getType(), "velocity"),
+                    getField(configProxies.getType(), "velocity"),
                     "velocity field");
             Field paperVelocityEnabled = requireNonNull(
                     getField(paperConfigVelocity.getType(), "enabled"),
                     "Velocity enabled field");
             PAPER_VELOCITY_SUPPORT = () -> {
-                Object paperConfigInstance = invoke(null, paperConfigGet);
-                Object proxiesInstance = getValue(paperConfigInstance, paperConfigProxies);
+                Object paperConfigInstance = invoke(null, configGet);
+                Object proxiesInstance = getValue(paperConfigInstance, configProxies);
                 Object velocityInstance = getValue(proxiesInstance, paperConfigVelocity);
                 return getBooleanValue(velocityInstance, paperVelocityEnabled);
             };

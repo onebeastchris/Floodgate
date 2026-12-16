@@ -16,6 +16,6 @@ import org.jetbrains.annotations.NotNull;
 @Client
 @Headers({"User-Agent: " + Constants.USER_AGENT})
 public interface SessionServerClient {
-    @Get("/profile/{uuid}/?unsigned=false")
+    @Get("/profile/{uuid}?unsigned=false")
     CompletableFuture<ProfileWithProperties> profileWithProperties(@NotNull UUID uuid);
 }

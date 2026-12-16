@@ -7,7 +7,8 @@ plugins {
 
 tasks {
     named<Jar>("jar") {
-        archiveClassifier = "unshaded"
+        // published projects publish this jar instead of the shaded jar, so it has no classifier
+        archiveClassifier = if (pluginManager.hasPlugin("net.kyori.indra.publishing")) "" else "unshaded"
         from(project.rootProject.file("LICENSE"))
     }
 

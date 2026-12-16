@@ -25,6 +25,7 @@
 
 package org.geysermc.floodgate.core.util;
 
+import io.micronaut.runtime.event.annotation.EventListener;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import jakarta.inject.Singleton;
@@ -32,7 +33,6 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.bstats.MetricsBase;
@@ -52,10 +52,14 @@ public final class Metrics {
     private final MetricsBase metricsBase;
 
     @Inject
-    Metrics(FloodgateConfig config, PlatformUtils platformUtils, GeyserApiBase api,
-            @Named("implementationName") String implementationName, FloodgateLogger logger) {
-
-        MetricsConfig metricsConfig = config.getMetrics();
+    Metrics(
+            FloodgateConfig config,
+            PlatformUtils platformUtils,
+            GeyserApiBase api,
+            @Named("implementationName") String implementationName,
+            FloodgateLogger logger
+    ) {
+        MetricsConfig metricsConfig = config.metrics();
 
         metricsBase = new MetricsBase(
                 "server-implementation",
@@ -99,27 +103,6 @@ public final class Metrics {
 
         metricsBase.addCustomChart(
                 new SimplePie("floodgate_version", () -> DynamicConstants.FULL_VERSION)
-        );
-
-        metricsBase.addCustomChart(
-                new SimplePie("local_linking_type", () -> {
-                    if (!config.getPlayerLink().isEnableOwnLinking()) {
-                        return "disabled";
-                    }
-                    if (!Objects.equals(link.getName(), config.getPlayerLink().getType())) {
-                        return "not found (" + config.getPlayerLink().getType() + ")";
-                    }
-                    return link.getName();
-                })
-        );
-
-        metricsBase.addCustomChart(
-                new SimplePie("using-backend-server-linking", () -> {
-                    if (platformUtils.authType() == AuthType.PROXIED) {
-                        return String.valueOf(config.getPlayerLink().isEnableOwnLinking());
-                    }
-                    return "false";
-                })
         );
 
         metricsBase.addCustomChart(
@@ -171,7 +154,7 @@ public final class Metrics {
         builder.appendField("coreCount", Runtime.getRuntime().availableProcessors());
     }
 
-    @Subscribe
+    @EventListener
     public void onShutdown(ShutdownEvent ignored) {
         metricsBase.shutdown();
     }

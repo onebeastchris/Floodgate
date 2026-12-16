@@ -1,14 +1,6 @@
 name: Build
 
-on:
-  workflow_dispatch:
-  push:
-    paths-ignore:
-      - 'LICENSE'
-      - 'README.md'
-      - '.gitignore'
-      - '.idea/copyright/*.xml'
-      - '.github/workflows/pullrequest.yml'
+on: [push]
 
 jobs:
   build:
@@ -42,23 +34,6 @@ jobs:
         uses: gradle/actions/setup-gradle@417ae3ccd767c252f5661f1ace9f835f9654f2b5 # v3.1.0
         with:
           cache-read-only: ${{ github.ref_name != 'master' && github.ref_name != 'development' }}
-        
-      - name: Build Floodgate
-        run: ./gradlew build
-        env:
-          BUILD_NUMBER: ${{ steps.release-info.outputs.curentRelease }}
-
-      - name: Archive Artifacts
-        uses: GeyserMC/actions/upload-multi-artifact@master
-        if: success()
-        with:
-          artifacts: |
-            bungee/build/libs/floodgate-bungee.jar
-            spigot/build/libs/floodgate-spigot.jar
-            velocity/build/libs/floodgate-velocity.jar
-            database/mongo/build/libs/floodgate-mongo-database.jar
-            database/mysql/build/libs/floodgate-mysql-database.jar
-            database/sqlite/build/libs/floodgate-sqlite-database.jar
 
       - name: Build Floodgate
         run: ./gradlew build

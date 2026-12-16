@@ -37,24 +37,7 @@ public final class SpigotListenerRegistration implements ListenerRegistration<Li
     @Inject JavaPlugin plugin;
 
     @Override
-    public void onLoad() {
-        platform = new SpigotPlatform(this);
-        platform.load();
-    }
-
-    @Override
-    public void onEnable() {
-        // TODO don't enable if onLoad failed
-        try {
-            platform.enable();
-        } catch (Exception exception) {
-            Bukkit.getPluginManager().disablePlugin(this);
-            throw exception;
-        }
-    }
-
-    @Override
-    public void onDisable() {
-        platform.disable();
+    public void register(Listener listener) {
+        Bukkit.getServer().getPluginManager().registerEvents(listener, plugin);
     }
 }

@@ -5,8 +5,6 @@
  */
 package org.geysermc.floodgate.velocity.addon.data;
 
-import com.google.inject.Inject;
-import com.google.inject.name.Named;
 import io.netty.channel.Channel;
 import io.netty.util.AttributeKey;
 import jakarta.inject.Inject;

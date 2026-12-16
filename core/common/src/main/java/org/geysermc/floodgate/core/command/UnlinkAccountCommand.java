@@ -45,7 +45,7 @@ import org.incendo.cloud.description.Description;
 
 @Singleton
 public final class UnlinkAccountCommand implements FloodgateCommand {
-    @Inject private SimpleFloodgateApi api;
+    @Inject CommonPlayerLink link;
 
     @Override
     public Command<PlayerAudience> buildCommand(CommandManager<UserAudience> commandManager) {

@@ -46,29 +46,21 @@ import org.geysermc.floodgate.spigot.util.SpigotVersionSpecificMethods;
 @Singleton
 public final class SpigotSkinApplier implements SkinApplier {
     @Inject SpigotVersionSpecificMethods versionSpecificMethods;
-    @Inject JavaPlugin plugin;
     @Inject EventBus eventBus;
 
-    public SpigotSkinApplier(
-            SpigotVersionSpecificMethods versionSpecificMethods,
-            JavaPlugin plugin) {
-        this.versionSpecificMethods = versionSpecificMethods;
-        this.plugin = plugin;
-    }
-
     @Override
-    public void applySkin(@NonNull FloodgatePlayer floodgatePlayer, @NonNull SkinData skinData, boolean internal) {
-        applySkin0(floodgatePlayer, skinData, internal, true);
+    public void applySkin(@NonNull Connection connection, @NonNull SkinData skinData) {
+        applySkin0(connection, skinData, true);
     }
 
-    private void applySkin0(FloodgatePlayer floodgatePlayer, SkinData skinData, boolean internal, boolean firstTry) {
-        Player player = Bukkit.getPlayer(floodgatePlayer.getCorrectUniqueId());
+    private void applySkin0(Connection connection, SkinData skinData, boolean firstTry) {
+        Player player = Bukkit.getPlayer(connection.javaUuid());
 
         // player is probably not logged in yet
         if (player == null) {
             if (firstTry) {
                 versionSpecificMethods.schedule(
-                        () -> applySkin0(floodgatePlayer, skinData, internal, false),
+                        () -> applySkin0(connection, skinData, false),
                         10 * 20
                 );
             }
@@ -94,12 +86,7 @@ public final class SpigotSkinApplier implements SkinApplier {
             return;
         }
 
-        if (ClassNames.GAME_PROFILE_FIELD != null) {
-            replaceSkin(player, profile, event.newSkin());
-        } else {
-            // We're on a version with mutable GameProfiles
-            replaceSkinOld(profile.getProperties(), event.newSkin());
-        }
+        replaceSkin(properties, event.newSkin());
 
         versionSpecificMethods.maybeSchedule(() -> {
             for (Player p : Bukkit.getOnlinePlayers()) {

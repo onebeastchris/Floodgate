@@ -61,26 +61,23 @@ public class VelocityPluginMessageUtils extends PluginMessageUtils implements Mc
             return;
         }
 
-        FloodgatePlayer fSource = null;
+        UUID sourceUuid = null;
+        String sourceUsername = null;
         Identity sourceIdentity = Identity.UNKNOWN;
 
         ChannelMessageSource source = event.getSource();
         if (source instanceof Player) {
             Player player = (Player) source;
-            fSource = api.getPlayer(player.getUniqueId());
+            sourceUuid = player.getUniqueId();
+            sourceUsername = player.getUsername();
             sourceIdentity = Identity.PLAYER;
-
-            if (fSource == null) {
-                logKick(source, "Only Floodgate players can send floodgate messages!");
-                return;
-            }
 
         } else if (source instanceof ServerConnection) {
             sourceIdentity = Identity.SERVER;
         }
 
         Result result = channel.handleProxyCall(
-                event.getData(), fSource, sourceIdentity
+                event.getData(), sourceUuid, sourceUsername, sourceIdentity
         );
 
         event.setResult(result.isAllowed() ? ForwardResult.forward() : ForwardResult.handled());

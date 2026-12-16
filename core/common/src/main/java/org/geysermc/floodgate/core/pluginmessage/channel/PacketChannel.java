@@ -42,7 +42,8 @@ public final class PacketChannel implements PluginMessageChannel {
     @Override
     public Result handleProxyCall(
             byte[] data,
-            FloodgatePlayer source,
+            UUID sourceUuid,
+            String sourceUsername,
             Identity sourceIdentity
     ) {
         if (sourceIdentity == Identity.SERVER) {
@@ -51,14 +52,14 @@ public final class PacketChannel implements PluginMessageChannel {
         }
 
         if (sourceIdentity == Identity.PLAYER) {
-            return handleServerCall(data, source);
+            return handleServerCall(data, sourceUuid, sourceUsername);
         }
 
         return Result.handled();
     }
 
     @Override
-    public Result handleServerCall(byte[] data, FloodgatePlayer source) {
+    public Result handleServerCall(byte[] data, UUID playerUuid, String playerUsername) {
         return Result.kick("Cannot send packets from Geyser/Floodgate to Floodgate");
     }
 

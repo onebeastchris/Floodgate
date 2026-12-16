@@ -25,10 +25,10 @@
 
 package org.geysermc.floodgate.core.pluginmessage;
 
+import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import org.geysermc.floodgate.api.player.FloodgatePlayer;
 
 public interface PluginMessageChannel {
 
@@ -36,11 +36,12 @@ public interface PluginMessageChannel {
 
     Result handleProxyCall(
             byte[] data,
-            FloodgatePlayer source,
+            UUID sourceUuid,
+            String sourceUsername,
             Identity sourceIdentity
     );
 
-    Result handleServerCall(byte[] data, FloodgatePlayer source);
+    Result handleServerCall(byte[] data, UUID playerUuid, String playerUsername);
 
     @Getter
     @RequiredArgsConstructor(access = AccessLevel.PRIVATE)

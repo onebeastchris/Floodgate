@@ -30,11 +30,7 @@ import com.mojang.authlib.properties.PropertyMap;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import java.lang.reflect.Method;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
 import java.util.concurrent.TimeUnit;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -66,31 +62,6 @@ public final class SpigotVersionSpecificMethods {
 
     @Inject JavaPlugin plugin;
 
-    public GameProfile createGameProfile(GameProfile oldProfile, Property textureProperty) {
-        String name = (String) ReflectionUtils.getValue(oldProfile, PROFILE_NAME_FIELD);
-        UUID uuid = (UUID) ReflectionUtils.getValue(oldProfile, PROFILE_UUID_FIELD);
-        return createGameProfile(uuid, name, textureProperty);
-    }
-
-    public GameProfile createGameProfile(UUID uuid, String name, Property texturesProperty) {
-        if (RECORD_GAME_PROFILE_CONSTRUCTOR != null && IMMUTABLE_PROPERTY_MAP_CONSTRUCTOR != null) {
-            if (texturesProperty != null) {
-                Map<String, Property> properties = new HashMap<>();
-                properties.put("textures", texturesProperty);
-                Object multimap = ReflectionUtils.invoke(null, MULTIMAP_FROM_MAP, properties);
-                return ReflectionUtils.newInstanceOrThrow(RECORD_GAME_PROFILE_CONSTRUCTOR, uuid,
-                        name,
-                        ReflectionUtils.newInstanceOrThrow(IMMUTABLE_PROPERTY_MAP_CONSTRUCTOR,
-                                multimap));
-            }
-        }
-        GameProfile profile = new GameProfile(uuid, name);
-        if (texturesProperty != null) {
-            profile.getProperties().put("textures", texturesProperty);
-        }
-        return profile;
-    }
-
     public String getLocale(Player player) {
         if (OLD_GET_LOCALE == null) {
             return player.getLocale();
@@ -103,17 +74,7 @@ public final class SpigotVersionSpecificMethods {
         // In Folia we don't have to schedule this as there is no concept of a single main thread.
         // Instead, we have to schedule the task per player.
         if (ClassNames.IS_FOLIA) {
-            on.getScheduler().execute(plugin, () -> {
-                // This is a defensive check. The source should always be on the same region, as this is requested
-                // from that player's context. The target however can be in a different region, which seems to trigger
-                // ChunkMap$TrackedEntity.updatePlayer in a different thread for a thread-unsafe HashSet.
-                // This should result in the skin not showing up for those specific players, but it's better than an
-                // exception.
-                if (!Bukkit.isOwnedByCurrentRegion(on) || !Bukkit.isOwnedByCurrentRegion(target)) {
-                    return;
-                }
-                hideAndShowPlayer0(on, target);
-            }, null, 0);
+            on.getScheduler().execute(plugin, () -> hideAndShowPlayer0(on, target), null, 0);
             return;
         }
         hideAndShowPlayer0(on, target);
@@ -161,19 +122,10 @@ public final class SpigotVersionSpecificMethods {
     }
 
     public void maybeSchedule(Runnable runnable) {
-        this.maybeSchedule(runnable, false);
-    }
-
-    public void maybeSchedule(Runnable runnable, boolean globalContext) {
-        // In Folia we don't usually have to schedule this as there is no concept of a single main thread.
+        // In Folia we don't have to schedule this as there is no concept of a single main thread.
         // Instead, we have to schedule the task per player.
-        // However, in some cases we may want to access the global region for a global context.
         if (ClassNames.IS_FOLIA) {
-            if (globalContext) {
-                plugin.getServer().getGlobalRegionScheduler().run(plugin, (task) -> runnable.run());
-            } else {
-                runnable.run();
-            }
+            runnable.run();
             return;
         }
         plugin.getServer().getScheduler().runTask(plugin, runnable);

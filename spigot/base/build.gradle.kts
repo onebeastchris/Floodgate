@@ -19,8 +19,6 @@ relocate("org.incendo.cloud")
 relocate("io.leangen.geantyref") // used in cloud
 // hack to make (old versions? of) Paper work
 relocate("it.unimi")
-// since 1.20
-relocate("org.yaml")
 
 provided(libs.authlib)
 provided(libs.gson)

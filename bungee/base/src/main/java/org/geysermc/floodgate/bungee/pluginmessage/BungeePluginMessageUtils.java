@@ -61,26 +61,23 @@ public final class BungeePluginMessageUtils
             return;
         }
 
-        FloodgatePlayer fSource = null;
+        UUID sourceUuid = null;
+        String sourceUsername = null;
         Identity sourceIdentity = Identity.UNKNOWN;
 
         Connection source = event.getSender();
         if (source instanceof ProxiedPlayer) {
             ProxiedPlayer player = (ProxiedPlayer) source;
-            fSource = api.getPlayer(player.getUniqueId());
+            sourceUuid = player.getUniqueId();
+            sourceUsername = player.getName();
             sourceIdentity = Identity.PLAYER;
-
-            if (fSource == null) {
-                logKick(source, "Only Floodgate players can send floodgate messages!");
-                return;
-            }
 
         } else if (source instanceof ServerConnection) {
             sourceIdentity = Identity.SERVER;
         }
 
         Result result = channel.handleProxyCall(
-                event.getData(), fSource, sourceIdentity
+                event.getData(), sourceUuid, sourceUsername, sourceIdentity
         );
 
         event.setCancelled(!result.isAllowed());

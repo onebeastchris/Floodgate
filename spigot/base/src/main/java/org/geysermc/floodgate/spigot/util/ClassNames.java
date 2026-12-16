@@ -79,10 +79,6 @@ public class ClassNames {
     @Nullable public static final BooleanSupplier PAPER_VELOCITY_SUPPORT;
 
     public static final Method GET_PROFILE_METHOD;
-
-    @Nullable public static final Method GET_ENTITY_HUMAN_METHOD;
-    @Nullable public static final Field GAME_PROFILE_FIELD;
-
     public static final Method LOGIN_DISCONNECT;
     public static final Method NETWORK_EXCEPTION_CAUGHT;
     @Nullable public static final Method INIT_UUID;
@@ -119,18 +115,6 @@ public class ClassNames {
 
         CRAFT_OFFLINE_PLAYER_CONSTRUCTOR = getConstructor(
                 craftOfflinePlayerClass, true, craftServerClass, GameProfile.class);
-
-        if (CRAFT_OFFLINE_PLAYER_CONSTRUCTOR == null) { // Changed in 1.21.9
-            Class<?> nameAndIdClass = getClassSilently("net.minecraft.server.players.NameAndId");
-
-            CRAFT_NEW_OFFLINE_PLAYER_CONSTRUCTOR = ReflectionUtils.getConstructor(
-                    craftOfflinePlayerClass, true, craftServerClass, nameAndIdClass);
-
-            NAME_AND_ID_CONSTRUCTOR = ReflectionUtils.getConstructor(nameAndIdClass, true, GameProfile.class);
-        } else {
-            CRAFT_NEW_OFFLINE_PLAYER_CONSTRUCTOR = null;
-            NAME_AND_ID_CONSTRUCTOR = null;
-        }
 
         // SpigotDataHandler
         Class<?> networkManager =

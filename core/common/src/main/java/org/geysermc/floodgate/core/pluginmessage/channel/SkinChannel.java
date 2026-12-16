@@ -31,16 +31,16 @@ import java.util.UUID;
 import org.geysermc.api.GeyserApiBase;
 import org.geysermc.api.connection.Connection;
 import org.geysermc.floodgate.api.event.skin.SkinApplyEvent.SkinData;
-import org.geysermc.floodgate.config.FloodgateConfig;
-import org.geysermc.floodgate.config.ProxyFloodgateConfig;
-import org.geysermc.floodgate.pluginmessage.PluginMessageChannel;
-import org.geysermc.floodgate.skin.SkinApplier;
-import org.geysermc.floodgate.skin.SkinDataImpl;
+import org.geysermc.floodgate.core.config.FloodgateConfig;
+import org.geysermc.floodgate.core.config.ProxyFloodgateConfig;
+import org.geysermc.floodgate.core.pluginmessage.PluginMessageChannel;
+import org.geysermc.floodgate.core.skin.SkinApplier;
+import org.geysermc.floodgate.core.skin.SkinDataImpl;
 
 public class SkinChannel implements PluginMessageChannel {
-    @Inject private GeyserApiBase api;
-    @Inject private FloodgateConfig config;
-    @Inject private SkinApplier skinApplier;
+    @Inject GeyserApiBase api;
+    @Inject FloodgateConfig config;
+    @Inject SkinApplier skinApplier;
 
     @Override
     public String getIdentifier() {
@@ -50,12 +50,13 @@ public class SkinChannel implements PluginMessageChannel {
     @Override
     public Result handleProxyCall(
             byte[] data,
-            FloodgatePlayer source,
+            UUID sourceUuid,
+            String sourceUsername,
             Identity sourceIdentity
     ) {
         // we can only get skins from Geyser (client)
         if (sourceIdentity == Identity.PLAYER) {
-            Result result = handleServerCall(data, source);
+            Result result = handleServerCall(data, sourceUuid, sourceUsername);
             // aka translate 'handled' into 'forward' when send-floodgate-data is enabled
             if (!result.isAllowed() && result.getReason() == null) {
                 if (config.proxy() && ((ProxyFloodgateConfig) config).sendFloodgateData()) {
@@ -87,14 +88,10 @@ public class SkinChannel implements PluginMessageChannel {
             return Result.kick("Got invalid skin data");
         }
 
-        if (connection.isLinked() || skinApplier.hasSkin(connection)) {
-            return Result.handled();
-        }
-
         String value = split[0];
         String signature = split[1];
 
-        SkinDataImpl skinData = new SkinDataImpl(value, signature);
+        SkinData skinData = new SkinDataImpl(value, signature);
 
         skinApplier.applySkin(connection, skinData);
 

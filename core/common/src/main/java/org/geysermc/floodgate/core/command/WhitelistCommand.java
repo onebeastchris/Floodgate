@@ -94,7 +94,7 @@ public class WhitelistCommand implements FloodgateCommand {
             name = name.substring(config.usernamePrefix().length());
         }
 
-        if (name.isEmpty() || name.length() > 16) {
+        if (name.length() < 1 || name.length() > 16) {
             sender.sendMessage(Message.INVALID_USERNAME);
             return;
         }

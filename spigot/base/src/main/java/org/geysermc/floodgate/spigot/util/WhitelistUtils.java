@@ -45,7 +45,10 @@ public final class WhitelistUtils {
     public static boolean addPlayer(UUID uuid, String username, SpigotVersionSpecificMethods versionSpecificMethods) {
         GameProfile profile = new GameProfile(uuid, username);
 
-        OfflinePlayer player = getOfflinePlayer(profile);
+        OfflinePlayer player = ReflectionUtils.newInstance(
+                ClassNames.CRAFT_OFFLINE_PLAYER_CONSTRUCTOR,
+                Bukkit.getServer(), profile
+        );
         if (player.isWhitelisted()) {
             return false;
         }
@@ -65,7 +68,10 @@ public final class WhitelistUtils {
     public static boolean removePlayer(UUID uuid, String username, SpigotVersionSpecificMethods versionSpecificMethods) {
         GameProfile profile = new GameProfile(uuid, username);
 
-        OfflinePlayer player = getOfflinePlayer(profile);
+        OfflinePlayer player = ReflectionUtils.newInstance(
+                ClassNames.CRAFT_OFFLINE_PLAYER_CONSTRUCTOR,
+                Bukkit.getServer(), profile
+        );
         if (!player.isWhitelisted()) {
             return false;
         }

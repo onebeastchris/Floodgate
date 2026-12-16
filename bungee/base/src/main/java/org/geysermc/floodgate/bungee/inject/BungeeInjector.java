@@ -53,31 +53,29 @@ public final class BungeeInjector extends Netty4PlatformInjector {
 
     @Override
     public void inject() {
-        try {
-            ProxyServer.getInstance().unsafe();
-        } catch (NoSuchMethodError ignored) {
-            logger.error("You're running an outdated version of BungeeCord. Please update BungeeCord to the latest version!");
-            throw new Error("You're running an outdated version of BungeeCord. Please update BungeeCord to the latest version!");
+        // Can everyone just switch to Velocity please :)
+
+        // Newer Bungee versions have a separate prepender for backend and client connections
+        Field serverFramePrepender =
+                ReflectionUtils.getField(PipelineUtils.class, "serverFramePrepender");
+        if (serverFramePrepender != null) {
+            BungeeCustomServerPrepender customServerPrepender = new BungeeCustomServerPrepender(
+                    this, ReflectionUtils.castedStaticValue(serverFramePrepender)
+            );
+            BungeeReflectionUtils.setFieldValue(null, serverFramePrepender, customServerPrepender);
         }
 
-        Unsafe unsafe = ProxyServer.getInstance().unsafe();
-        BungeeChannelInitializer frontend = unsafe.getFrontendChannelInitializer();
-        unsafe.setFrontendChannelInitializer(BungeeChannelInitializer.create(channel -> {
-            if (!frontend.getChannelAcceptor().accept(channel)) {
-                return false;
-            }
-            injectClient(channel, true);
-            return true;
-        }));
+        Field framePrepender = ReflectionUtils.getField(PipelineUtils.class, "framePrepender");
 
-        BungeeChannelInitializer backend = unsafe.getBackendChannelInitializer();
-        unsafe.setBackendChannelInitializer(BungeeChannelInitializer.create(channel -> {
-            if (!backend.getChannelAcceptor().accept(channel)) {
-                return false;
-            }
-            injectClient(channel, false);
-            return true;
-        }));
+        // Required in order to inject into both Geyser <-> proxy AND proxy <-> server
+        // (Instead of just replacing the ChannelInitializer which is only called for
+        // player <-> proxy)
+        BungeeCustomPrepender customPrepender = new BungeeCustomPrepender(
+                this, ReflectionUtils.castedStaticValue(framePrepender)
+        );
+
+        BungeeReflectionUtils.setFieldValue(null, framePrepender, customPrepender);
+
         injected = true;
     }
 
@@ -93,7 +91,91 @@ public final class BungeeInjector extends Netty4PlatformInjector {
     }
 
     void injectClient(Channel channel, boolean clientToProxy) {
+        if (!channel.isOpen()) {
+            return;
+        }
+
+        if (channel.pipeline().get(MinecraftEncoder.class) == null) {
+            logger.debug(
+                    "Minecraft encoder not found while injecting! {}",
+                    String.join(", ", channel.pipeline().names())
+            );
+            return;
+        }
+
         injectAddonsCall(channel, !clientToProxy);
         addInjectedClient(channel);
+    }
+
+    @RequiredArgsConstructor
+    private static final class BungeeCustomPrepender extends Varint21LengthFieldPrepender {
+        private final BungeeInjector injector;
+        private final Varint21LengthFieldPrepender original;
+
+        @Override
+        public void handlerAdded(ChannelHandlerContext ctx) throws Exception {
+            original.handlerAdded(ctx);
+            // The Minecraft encoder being in the pipeline isn't present until later
+
+            if (ctx.channel().parent() != null) {
+                // Client <-> Proxy
+                ctx.pipeline().addBefore(
+                        PipelineUtils.FRAME_DECODER, BUNGEE_INIT,
+                        new BungeeClientToProxyInjectInitializer(injector)
+                );
+            } else {
+                // Proxy <-> Server
+                ctx.pipeline().addLast(
+                        BUNGEE_INIT, new BungeeProxyToServerInjectInitializer(injector)
+                );
+            }
+        }
+    }
+
+    @RequiredArgsConstructor
+    private static final class BungeeCustomServerPrepender
+            extends Varint21LengthFieldExtraBufPrepender {
+        private final BungeeInjector injector;
+        private final Varint21LengthFieldExtraBufPrepender original;
+
+        @Override
+        public void handlerAdded(ChannelHandlerContext ctx) throws Exception {
+            original.handlerAdded(ctx);
+            // The Minecraft encoder being in the pipeline isn't present until later
+
+            // Proxy <-> Server
+            ctx.pipeline().addLast(BUNGEE_INIT, new BungeeProxyToServerInjectInitializer(injector));
+        }
+    }
+
+    @RequiredArgsConstructor
+    private static final class BungeeClientToProxyInjectInitializer
+            extends ChannelInboundHandlerAdapter {
+
+        private final BungeeInjector injector;
+
+        @Override
+        public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception {
+            injector.injectClient(ctx.channel(), true);
+
+            ctx.pipeline().remove(this);
+            super.channelRead(ctx, msg);
+        }
+    }
+
+    @RequiredArgsConstructor
+    private static final class BungeeProxyToServerInjectInitializer
+            extends ChannelOutboundHandlerAdapter {
+
+        private final BungeeInjector injector;
+
+        @Override
+        public void write(ChannelHandlerContext ctx, Object msg, ChannelPromise promise)
+                throws Exception {
+            injector.injectClient(ctx.channel(), false);
+
+            ctx.pipeline().remove(this);
+            super.write(ctx, msg, promise);
+        }
     }
 }

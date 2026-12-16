@@ -25,17 +25,14 @@
 
 package org.geysermc.floodgate.bungee;
 
-import com.google.inject.Module;
-import java.util.List;
+import io.micronaut.context.ApplicationContext;
+import io.micronaut.inject.qualifiers.Qualifiers;
+import java.nio.file.Path;
 import net.md_5.bungee.api.plugin.Plugin;
-import org.geysermc.floodgate.module.BungeeAddonModule;
-import org.geysermc.floodgate.module.BungeeListenerModule;
-import org.geysermc.floodgate.module.BungeePlatformModule;
-import org.geysermc.floodgate.module.CommandModule;
-import org.geysermc.floodgate.module.PluginMessageModule;
-import org.geysermc.floodgate.module.ProxyCommonModule;
-import org.geysermc.floodgate.util.ReflectionUtils;
-import org.geysermc.floodgate.util.Utils;
+import org.geysermc.floodgate.core.FloodgatePlatform;
+import org.geysermc.floodgate.core.util.ReflectionUtils;
+import org.geysermc.floodgate.isolation.library.LibraryManager;
+import org.slf4j.LoggerFactory;
 
 public class BungeePlatform extends FloodgatePlatform {
     private final Plugin plugin;
@@ -47,11 +44,15 @@ public class BungeePlatform extends FloodgatePlatform {
     }
 
     @Override
-    protected List<Module> loadStageModules() {
-        return Utils.asList(
-                new ProxyCommonModule(plugin.getDataFolder().toPath()),
-                new BungeePlatformModule(plugin)
-        );
+    protected void onContextCreated(ApplicationContext context) {
+        context.registerSingleton(plugin)
+                .registerSingleton(plugin.getProxy())
+                .registerSingleton(LoggerFactory.getLogger(BungeePlatform.class))
+                .registerSingleton(
+                        Path.class,
+                        plugin.getDataFolder().toPath(),
+                        Qualifiers.byName("dataDirectory")
+                );
     }
 
     @Override

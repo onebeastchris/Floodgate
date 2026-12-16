@@ -43,18 +43,8 @@ public class SpigotPluginMessageRegistration implements PluginMessageRegistratio
         messenger.registerIncomingPluginChannel(
                 plugin,
                 channel.getIdentifier(),
-                (channel1, player, message) -> {
-                    FloodgatePlayer fPlayer = api.getPlayer(player.getUniqueId());
-                    if (fPlayer == null) {
-                        player.kickPlayer("Only Floodgate players can send floodgate messages!");
-                        return;
-                    }
-
-                    Result result = channel.handleServerCall(message, fPlayer);
-                    if (!result.isAllowed() && result.getReason() != null) {
-                        player.kickPlayer(result.getReason());
-                    }
-                });
+                (channel1, player, message) ->
+                        channel.handleServerCall(message, player.getUniqueId(), player.getName()));
 
         messenger.registerOutgoingPluginChannel(plugin, channel.getIdentifier());
     }

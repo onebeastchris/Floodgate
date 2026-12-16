@@ -57,7 +57,7 @@ public class SimpleFloodgateApi implements GeyserApiBase {
 
     @Override
     public String usernamePrefix() {
-        return config.getUsernamePrefix();
+        return config.usernamePrefix();
     }
 
     @Override
@@ -91,7 +91,7 @@ public class SimpleFloodgateApi implements GeyserApiBase {
 
     @Override
     public boolean sendForm(@NonNull UUID uuid, @NonNull Form form) {
-        return pluginMessageManager.getChannel(FormChannel.class).sendForm(uuid, form);
+        return pluginMessageManager.get().getChannel(FormChannel.class).sendForm(uuid, form);
     }
 
     @Override
@@ -101,7 +101,7 @@ public class SimpleFloodgateApi implements GeyserApiBase {
 
     @Override
     public boolean transfer(@NonNull UUID uuid, @NonNull String address, int port) {
-        return pluginMessageManager
+        return pluginMessageManager.get()
                 .getChannel(TransferChannel.class)
                 .sendTransfer(uuid, address, port);
     }

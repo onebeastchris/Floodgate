@@ -110,17 +110,16 @@ public final class SpigotInjector extends Netty4PlatformInjector {
         future.channel().pipeline().addFirst("floodgate-init", new ChannelInboundHandlerAdapter() {
             @Override
             public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception {
+                super.channelRead(ctx, msg);
+
                 Channel channel = (Channel) msg;
-                channel.pipeline().addLast("floodgate-injector", new ChannelInboundHandlerAdapter() {
+                channel.pipeline().addLast(new ChannelInitializer<Channel>() {
                     @Override
-                    public void channelActive(ChannelHandlerContext childCtx) throws Exception {
-                        injectAddonsCall(childCtx.channel(), false);
-                        addInjectedClient(childCtx.channel());
-                        childCtx.pipeline().remove(this);
-                        super.channelActive(childCtx);
+                    protected void initChannel(Channel channel) {
+                        injectAddonsCall(channel, false);
+                        addInjectedClient(channel);
                     }
                 });
-                super.channelRead(ctx, msg);
             }
         });
     }

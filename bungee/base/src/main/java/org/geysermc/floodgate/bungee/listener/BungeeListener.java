@@ -70,9 +70,6 @@ public final class BungeeListener implements Listener, McListener {
     @Named("kickMessageAttribute")
     AttributeKey<Component> kickMessageAttribute;
 
-    @Inject private MojangUtils mojangUtils;
-    @Inject private FormChannel formChannel;
-
     @EventHandler(priority = EventPriority.LOWEST)
     public void onPreLogin(PreLoginEvent event) {
         // well, no reason to check if the player will be kicked anyway

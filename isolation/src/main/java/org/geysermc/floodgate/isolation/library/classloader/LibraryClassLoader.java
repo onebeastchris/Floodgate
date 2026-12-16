@@ -41,10 +41,8 @@ public class LibraryClassLoader extends URLClassLoader {
     }
 
     @Override
-    protected void configure() {
-        super.configure();
-
-        bind(SimpleFloodgateApi.class).to(ProxyFloodgateApi.class);
+    public void addURL(URL url) {
+        super.addURL(url);
     }
 
     public void addPath(Path path) {

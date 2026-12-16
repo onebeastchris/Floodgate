@@ -1,4 +1,4 @@
 [submodule "core/common/src/main/resources/languages"]
 	path = core/common/src/main/resources/languages
 	url = https://github.com/GeyserMC/languages
-	branch = floodgate
+	branch = l10n_floodgate

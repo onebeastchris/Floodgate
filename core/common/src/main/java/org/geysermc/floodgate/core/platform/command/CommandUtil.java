@@ -114,6 +114,11 @@ public abstract class CommandUtil {
         return usernames;
     }
 
+    /**
+     *
+     * @param uuid
+     * @return
+     */
     public abstract Object getPlayerByUuid(@NonNull UUID uuid);
 
     public Object getPlayerByUuid(@NonNull UUID uuid, PlayerType limitTo) {
@@ -122,8 +127,8 @@ public abstract class CommandUtil {
 
     public abstract Object getPlayerByUsername(@NonNull String username);
 
-    public Object getPlayerByUsername(@NonNull String username, PlayerType filter) {
-        return applyPlayerTypeFilter(getPlayerByUsername(username), filter, username);
+    public Object getPlayerByUsername(@NonNull String username, PlayerType limitTo) {
+        return applyPlayerTypeFilter(getPlayerByUsername(username), limitTo, username);
     }
 
     protected Object applyPlayerTypeFilter(Object player, PlayerType filter, Object fallback) {

@@ -39,7 +39,12 @@ import org.slf4j.Logger;
 
 public class VelocityPlatform extends FloodgatePlatform {
     @Inject
-    protected @DataDirectory Path dataDirectory;
+    @DataDirectory
+    Path dataDirectory;
+    @Inject ProxyServer proxyServer;
+    @Inject EventManager eventManager;
+    @Inject PluginContainer container;
+    @Inject Logger logger;
 
     @Inject
     public VelocityPlatform(LibraryManager manager) {
@@ -47,11 +52,12 @@ public class VelocityPlatform extends FloodgatePlatform {
     }
 
     @Override
-    protected List<Module> loadStageModules() {
-        return Utils.asList(
-                new ProxyCommonModule(dataDirectory),
-                new VelocityPlatformModule(getGuice())
-        );
+    protected void onContextCreated(ApplicationContext context) {
+        context.registerSingleton(proxyServer)
+                .registerSingleton(container)
+                .registerSingleton(eventManager)
+                .registerSingleton(Path.class, dataDirectory, Qualifiers.byName("dataDirectory"))
+                .registerSingleton(logger);
     }
 
     @Override

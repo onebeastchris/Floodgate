@@ -32,8 +32,6 @@ import io.micronaut.inject.qualifiers.Qualifiers;
 import java.nio.file.Path;
 import java.util.Map;
 import java.util.UUID;
-import lombok.AccessLevel;
-import lombok.Getter;
 import org.geysermc.api.Geyser;
 import org.geysermc.api.GeyserApiBase;
 import org.geysermc.floodgate.api.FloodgateApi;

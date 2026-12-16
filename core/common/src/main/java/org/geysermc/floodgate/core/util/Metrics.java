@@ -25,6 +25,7 @@
 
 package org.geysermc.floodgate.core.util;
 
+import io.micronaut.context.BeanProvider;
 import io.micronaut.runtime.event.annotation.EventListener;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
@@ -44,6 +45,7 @@ import org.geysermc.api.GeyserApiBase;
 import org.geysermc.floodgate.core.config.FloodgateConfig;
 import org.geysermc.floodgate.core.config.FloodgateConfig.MetricsConfig;
 import org.geysermc.floodgate.core.event.lifecycle.ShutdownEvent;
+import org.geysermc.floodgate.core.link.CommonPlayerLink;
 import org.geysermc.floodgate.core.logger.FloodgateLogger;
 import org.geysermc.floodgate.core.platform.util.PlatformUtils;
 import org.geysermc.floodgate.core.platform.util.PlatformUtils.AuthType;
@@ -58,6 +60,7 @@ public final class Metrics {
             PlatformUtils platformUtils,
             GeyserApiBase api,
             @Named("implementationName") String implementationName,
+            @Named("localLinking") BeanProvider<CommonPlayerLink> localLinking,
             FloodgateLogger logger
     ) {
         MetricsConfig metricsConfig = config.metrics();
@@ -112,6 +115,21 @@ public final class Metrics {
                         return String.valueOf(config.playerLink().enableOwnLinking());
                     }
                     return "false";
+                })
+        );
+
+        metricsBase.addCustomChart(
+                new SimplePie("local_linking_type", () -> {
+                    if (!config.playerLink().enableOwnLinking()) {
+                        return "disabled";
+                    }
+                    String type = config.database().type();
+                    // local linking is only loaded when the database and player linking are enabled
+                    // and the database type could be loaded
+                    if (!localLinking.isPresent()) {
+                        return "not found (" + type + ")";
+                    }
+                    return type;
                 })
         );
 

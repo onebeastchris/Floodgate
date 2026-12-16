@@ -102,6 +102,8 @@ public interface FloodgateApi {
 
     boolean sendForm(UUID uuid, FormBuilder<?, ?, ?> formBuilder);
 
+    boolean closeForm(UUID uuid);
+
     boolean transferPlayer(UUID uuid, String address, int port);
 
     /**

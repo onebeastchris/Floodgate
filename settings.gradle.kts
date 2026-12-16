@@ -10,9 +10,8 @@ dependencyResolutionManagement {
         maven("https://repo.opencollab.dev/maven-releases") {
             mavenContent { releasesOnly() }
         }
-        maven("https://repo.opencollab.dev/maven-snapshots") {
-            mavenContent { snapshotsOnly() }
-        }
+        // no snapshotsOnly() filter: some dependencies depend on timestamped snapshot versions
+        maven("https://repo.opencollab.dev/maven-snapshots")
 
         // Paper, Velocity
 //        maven("https://repo.papermc.io/repository/maven-releases") {
